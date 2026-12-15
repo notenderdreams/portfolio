@@ -1,0 +1,409 @@
+---
+// Preview: the site with a new landing (braille cybersigil + a chrome frangipani from
+// frangipani.blend + the Bangla signature) and the origin timeline. Other sections are live.
+import '../../styles/fonts.css';
+import '../../styles/index.css';
+
+import Boot from '../../components/astro/Boot.astro';
+import { FilmGrain } from '../../components/layout/FilmGrain';
+import { CursorFollower } from '../../components/layout/CursorFollower';
+import { Header } from '../../components/layout/Header';
+import { AboutSection } from '../../components/sections/AboutSection';
+import ProfileAscii from '../../components/astro/ProfileAscii.astro';
+import OriginTimeline from '../../components/astro/OriginTimeline.astro';
+import BentoArt from '../../components/astro/BentoArt.astro';
+import { SelectedWorks } from '../../components/sections/SelectedWorks';
+import { ToolboxSection } from '../../components/sections/ToolboxSection';
+import { ContactSection } from '../../components/sections/ContactSection';
+import { Footer } from '../../components/layout/Footer';
+
+const nearView = { rootMargin: '600px' };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>notenderdreams · frangipani</title>
+    <link rel="preload" href="/models/frangipani-bloom.glb" as="fetch" crossorigin />
+  </head>
+  <body>
+    <Boot />
+    <FilmGrain />
+    <CursorFollower client:media="(hover: hover) and (pointer: fine)" />
+
+    <div id="home" class="landing-screen">
+      <div class="landing-bg-media frangipani-bg" aria-hidden="true">
+        <canvas id="frangipani-braille"></canvas>
+      </div>
+      <!-- over everything on the landing screen; clicks and drags pass through -->
+      <canvas id="frangipani-chrome" aria-hidden="true"></canvas>
+
+      <Header />
+
+      <!-- the signature beside the flower (positioned from target() in the script) -->
+      <figure class="fh-sig" id="fh-sig">
+        <canvas id="fh-sign" role="img" aria-label="Sajid Al Nahian written in Bengali calligraphy"></canvas>
+      </figure>
+
+      <section id="top" class="frangipani-hero">
+        <div class="hero-meta-row">
+          <span>DHAKA, BD</span>
+          <span id="archive-hero-date">08 29 26</span>
+          <span id="dhaka-time"></span>
+        </div>
+      </section>
+    </div>
+
+    <main>
+      <div class="about-ascii-wrap">
+        <AboutSection client:visible={nearView} />
+        <ProfileAscii />
+      </div>
+      <OriginTimeline />
+      <SelectedWorks />
+      <BentoArt />
+      <ToolboxSection client:visible={nearView} />
+      <ContactSection client:visible={nearView} />
+      <Footer client:visible={nearView} />
+    </main>
+
+    <style is:global>
+      /* mono text on this page is JetBrains Mono (the site default is Geist Mono) */
+      :root { --font-mono: 'JetBrains Mono', monospace; }
+
+      .frangipani-bg canvas,
+      #frangipani-chrome { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      /* the bloom sits over everything on the landing screen; clicks pass through */
+      #frangipani-chrome { z-index: 30; pointer-events: none; opacity: 0; transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
+      #frangipani-chrome.is-on { opacity: 1; }
+
+      /* under the bloom: the signature, then the Dhaka / date / clock row */
+      .frangipani-hero { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(1.2rem, 3vh, 2rem); }
+      /* the signature, small, left of the bloom; a dark pool keeps the braille off the ink */
+      .fh-sig { position: absolute; z-index: 31; left: 0; top: 0; margin: 0; width: clamp(9rem, 13vw, 13.5rem); pointer-events: auto; visibility: hidden; }
+      .fh-sig.is-placed { visibility: visible; }
+      .fh-sig::before { content: ''; position: absolute; z-index: -1; inset: -40% -30%; background: radial-gradient(closest-side, rgba(5, 5, 7, 0.88), transparent); pointer-events: none; }
+      #fh-sign { display: block; width: 100%; aspect-ratio: 3139 / 1350; filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.22)); }
+      @media (max-width: 820px) { .fh-sig { width: clamp(8rem, 38vw, 11rem); } }
+      #home .hero-meta-row { width: min(48rem, 88vw); margin: 0; letter-spacing: 0.22em; color: #5e626d; }
+      #home .hero-meta-row > span:first-child,
+      #home #archive-hero-date,
+      #home #dhaka-time { color: #b9b6c4; }
+
+      .about-ascii-wrap { position: relative; }
+      /* ?still: GSAP entrances in the toolbox are skipped so a single frame shows everything */
+      .is-still #toolbox * { opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; }
+
+      /* Drawer inventory in two columns: languages + creative suite on the left, the core
+         dependencies table (unchanged) on the right. */
+      @media (min-width: 1000px) {
+        #toolbox > .container {
+          max-width: min(88rem, 94vw); padding: 0 clamp(1.5rem, 4vw, 3.5rem);
+          display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto auto 1fr;
+          column-gap: clamp(2rem, 4vw, 4rem); align-items: start;
+        }
+        #toolbox .toolbox-subheading-languages,
+        #toolbox .languages-table-wrap,
+        #toolbox .toolbox-subheading-creative,
+        #toolbox .creative-tools-strip { grid-column: 1; }
+        #toolbox .toolbox-subheading-languages { grid-row: 1; margin-top: 0; }
+        #toolbox .languages-table-wrap { grid-row: 2; }
+        #toolbox .toolbox-subheading-creative { grid-row: 3; }
+        #toolbox .creative-tools-strip { grid-row: 4; align-self: start; }
+        #toolbox .toolbox-subheading-dependencies { grid-column: 2; grid-row: 1; margin-top: 0; }
+        #toolbox .tools-markdown-table-wrap { grid-column: 2; grid-row: 2 / span 3; }
+        #toolbox .languages-grid-table { grid-template-columns: repeat(4, 1fr); }
+        #toolbox .creative-tools-strip { grid-template-columns: repeat(4, 1fr); }
+        #toolbox .creative-tool-item:nth-child(n) { grid-column: auto; }
+        #toolbox .markdown-table-section { width: 12.5rem; padding-left: 1.2rem; padding-right: 1rem; }
+        #toolbox .markdown-table-tools { padding-left: 1.2rem; padding-right: 1rem; }
+        #toolbox .tools-vertical-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 1.2rem; }
+      }
+
+      /* ?still: screenshot mode, no entrance animations */
+      .is-still #home *, .is-still .origin-timeline * { animation: none !important; transition: none !important; }
+    </style>
+
+    <script>
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+      import '../../../lab/sigil-core.js';
+      import '../../../lab/plumeria.js';
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const Sigil = (window as unknown as { Sigil: any }).Sigil;
+      const home = document.getElementById('home')!;
+      const still = /still/.test(location.search);
+      const calm = still || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Dhaka clock (same as the home page)
+      const clock = document.getElementById('dhaka-time');
+      const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      const tick = () => clock && (clock.textContent = fmt.format(new Date()).toLowerCase());
+      tick();
+      setInterval(tick, 1000);
+      addEventListener('dragstart', (e) => e.preventDefault());
+
+      // Scroll reveal for the sections below (same as the home page)
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('is-revealed');
+          io.unobserve(e.target);
+        }
+      }, { rootMargin: '0px 0px -40px 0px', threshold: 0.12 });
+      document.querySelectorAll('.scroll-reveal').forEach((el) => io.observe(el));
+
+      if (still) {
+        document.body.classList.add('is-still');
+        document.getElementById('kernel-boot')?.remove();
+        document.body.style.overflow = '';
+        home.classList.add('is-active');
+        // ?still&only=about (or &origin): just that section, for checking it in one frame
+        const only = new URLSearchParams(location.search).get('only') || (/origin/.test(location.search) ? 'origin' : '');
+        if (only) {
+          home.style.display = 'none';
+          document.querySelectorAll<HTMLElement>(`main > *:not(#${only}):not(:has(#${only}))`).forEach((el) => (el.style.display = 'none'));
+        }
+      }
+
+      // Where the flower goes: centred, a little above the middle, clear of the signature below
+      function target() {
+        const W = home.offsetWidth, H = home.offsetHeight;
+        const small = W <= 820;
+        return { x: W / 2, y: H * (small ? 0.4 : 0.42), h: Math.min(H * (small ? 0.46 : 0.56), W * (small ? 0.82 : 0.6)) };
+      }
+
+      // Braille frame around the flower: needle, tall star, crescents, thorn vines, a plumeria
+      // stem with leaves, a bud cluster and a small second bloom (lab/landing-chrome.html)
+      Sigil.compose.frangipani = (g: CanvasRenderingContext2D, W: number) => {
+        const { star, crescent, vine, ribbon, line, bloom, leaf, bud } = Sigil.geo;
+        const T = target();
+        const s = T.h / 470;
+        const nx = T.x, bx = T.x, by = T.y;
+        const H = home.offsetHeight;
+
+        ribbon(g, line(nx, -40, nx, H + 40, 300), 3.4 * s, (t: number) => 0.5 + 0.5 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), 3));
+        star(g, nx, by - 10 * s, 70 * s, 260 * s, 5.4 * s);
+        star(g, nx - 210 * s, by + 250 * s, 16 * s, 34 * s, 3 * s);
+        crescent(g, bx, by, 230 * s, -2.5, -0.9, 5 * s);
+        crescent(g, bx, by, 205 * s, 0.9, 2.1, 3.4 * s, -1);
+        vine(g, nx - 4, by - 300 * s, Math.PI + 0.5, 170 * s, 4.4 * s, -1);
+        vine(g, nx + 4, by + 300 * s, 0.5, 150 * s, 4 * s, 1);
+
+        const P = [[bx, by], [bx + 40 * s, by + 190 * s], [bx + 260 * s, by + 260 * s], [W + 40, by + 210 * s]];
+        const at = (t: number) => [0, 1].map((k) => (1 - t) ** 3 * P[0][k] + 3 * (1 - t) ** 2 * t * P[1][k] + 3 * (1 - t) * t * t * P[2][k] + t ** 3 * P[3][k]);
+        ribbon(g, Array.from({ length: 81 }, (_, i) => at(i / 80)), 3.2 * s, (t: number) => 0.7 + 0.3 * t);
+        leaf(g, ...at(0.22), -130, 120 * s, 2.2);
+        leaf(g, ...at(0.36), 52, 150 * s, 2.2);
+        leaf(g, ...at(0.55), -158, 110 * s, 2.2);
+        leaf(g, ...at(0.7), 18, 96 * s, 2.2);
+
+        const tw = (a: number[], c: number[], e: number[], w: number) => ribbon(g, Array.from({ length: 31 }, (_, i) => {
+          const t = i / 30;
+          return [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * (1 - t) * t * c[k] + t * t * e[k]);
+        }), w, (t: number) => 1 - 0.5 * t);
+        const B = [bx - 150 * s, by - 190 * s];
+        tw([bx - 20 * s, by - 10 * s], [bx - 120 * s, by - 60 * s], B, 2 * s);
+        leaf(g, bx - 90 * s, by - 60 * s, -62, 100 * s, 2);
+        bud(g, B[0], B[1], -20, 1.5 * s);
+        bud(g, B[0] + 8 * s, B[1] + 10 * s, -66, 1.25 * s);
+        bud(g, B[0] + 12 * s, B[1] + 8 * s, 24, 1.1 * s);
+
+        const L = [nx - 170 * s, by + 330 * s];
+        tw([nx, by + 250 * s], [nx - 60 * s, by + 340 * s], L, 1.8 * s);
+        leaf(g, nx - 60 * s, by + 316 * s, -150, 70 * s, 1.8);
+        bloom(g, L[0], L[1], 0.42 * s, 30, 2.2);
+        return [bx, by];
+      };
+
+      // ---- chrome bloom ----------------------------------------------------------------------
+      async function chromeBloom(start: number) {
+        const canvas = document.getElementById('frangipani-chrome') as HTMLCanvasElement;
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+
+        // Chrome is only its reflections: a near-black studio with hard light strips
+        const studio = new THREE.Scene();
+        studio.background = new THREE.Color(0x020203);
+        const strip = (w: number, h: number, pos: [number, number, number], rot: [number, number, number], power: number) => {
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(power), side: THREE.DoubleSide }));
+          m.position.set(...pos);
+          m.rotation.set(...rot);
+          studio.add(m);
+        };
+        strip(9, 1.4, [0, 4.5, -1], [Math.PI / 2.4, 0, 0], 7);
+        strip(0.5, 7, [-5, 0.5, 0.5], [0, Math.PI / 2, 0], 5);
+        strip(0.35, 7, [5, 0, -1], [0, -Math.PI / 2, 0], 3.5);
+        strip(7, 0.3, [0, -1.6, 5], [0, Math.PI, 0], 2);
+        strip(6, 3, [0, 1, 6], [0, Math.PI, 0], 0.7);
+        strip(30, 30, [0, -6, 0], [-Math.PI / 2, 0, 0], 0.05);
+
+        const scene = new THREE.Scene();
+        scene.environment = new THREE.PMREMGenerator(renderer).fromScene(studio, 0.015).texture;
+        const chrome = new THREE.MeshPhysicalMaterial({ color: 0xe8eaf0, metalness: 1, roughness: 0.07, clearcoat: 1, clearcoatRoughness: 0.04 });
+
+        const draco = new DRACOLoader().setDecoderPath('/draco/');
+        const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync('/models/frangipani-bloom.glb');
+        gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = chrome; });
+        gltf.scene.updateWorldMatrix(true, true);
+
+        const bounds = new THREE.Box3().setFromObject(gltf.scene.getObjectByName('Petals') ?? gltf.scene);
+        const focus = bounds.getCenter(new THREE.Vector3());
+        const radius = bounds.getBoundingSphere(new THREE.Sphere()).radius;
+        const shot = gltf.cameras[0] as THREE.PerspectiveCamera | undefined;
+        const view = (shot ? shot.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 0, 1).add(focus)).sub(focus).normalize();
+        gltf.scene.position.sub(focus);
+        const pivot = new THREE.Group();
+        pivot.add(gltf.scene);
+        scene.add(pivot);
+        const camera = new THREE.PerspectiveCamera(shot?.fov ?? 30, 1, 0.001, 50);
+
+        function fit() {
+          const w = canvas.clientWidth, h = canvas.clientHeight;
+          const T = target();
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          // bloom diameter ≈ T.h, centred on the target
+          const half = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+          camera.position.copy(view).multiplyScalar(radius / half / (T.h / h));
+          camera.lookAt(0, 0, 0);
+          camera.setViewOffset(w, h, w / 2 - T.x, h / 2 - T.y, w, h);
+          camera.updateProjectionMatrix();
+        }
+        fit();
+        addEventListener('resize', fit);
+
+        const pointer = { x: 0, y: 0, ax: 0, ay: 0 };
+        addEventListener('pointermove', (e) => {
+          pointer.x = e.clientX / innerWidth - 0.5;
+          pointer.y = e.clientY / innerHeight - 0.5;
+        }, { passive: true });
+        let visible = true;
+        new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
+
+        const up = new THREE.Vector3(0, 1, 0);
+        const ease = (k: number) => 1 - Math.pow(1 - k, 3);
+        function frame(now: number) {
+          const t = calm ? 4 : (now - start) / 1000;
+          if (visible || calm) {
+            pointer.ax += (pointer.x - pointer.ax) * 0.04;
+            pointer.ay += (pointer.y - pointer.ay) * 0.04;
+            const k = ease(Math.min(1, Math.max(0, (t - 0.3) / 2.2)));
+            pivot.scale.setScalar(0.7 + 0.3 * k);
+            pivot.quaternion.setFromAxisAngle(up, (1 - k) * -1.1 + 0.1 * Math.sin(t * 0.35) + pointer.ax * 0.45);
+            pivot.rotateX(pointer.ay * 0.2);
+            scene.environmentRotation.set(0, t * 0.2, 0);
+            renderer.render(scene, camera);
+          }
+          if (!calm) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+        canvas.classList.add('is-on');
+      }
+
+      // Start both once the boot screen hands over, so their intros play on screen
+      // The signature: chrome-tinted ink, small, left of the bloom. Every few seconds a light band
+      // slides across it, like the strips across the chrome bloom; hovering runs it at once.
+      function signature() {
+        const fig = document.getElementById('fh-sig')!;
+        const cv = document.getElementById('fh-sign') as HTMLCanvasElement;
+        const g = cv.getContext('2d')!;
+        const img = new Image();
+        img.src = '/images/sign-bangla.webp';
+        const ink = document.createElement('canvas');
+        const ix = ink.getContext('2d')!;
+        let W = 0, H = 0, dpr = 1;
+
+        // left of the bloom, a little below its centre; under it on phones
+        function place() {
+          const T = target();
+          const w = fig.offsetWidth, h = fig.offsetHeight;
+          const small = home.offsetWidth <= 820;
+          const x = small ? T.x - w / 2 : T.x - T.h * 0.31 - w;
+          const y = small ? T.y + T.h * 0.5 : T.y - h * 0.45;
+          fig.style.transform = `translate(${Math.max(16, x)}px, ${y}px)`;
+          fig.classList.add('is-placed');
+        }
+
+        function build() {
+          dpr = Math.min(devicePixelRatio || 1, 2);
+          W = cv.width = ink.width = Math.round(cv.clientWidth * dpr);
+          H = cv.height = ink.height = Math.round(cv.clientHeight * dpr);
+          ix.drawImage(img, 0, 0, W, H);
+          // chrome: a hard vertical metal ramp clipped to the ink
+          ix.globalCompositeOperation = 'source-in';
+          const m = ix.createLinearGradient(0, 0, 0, H);
+          [[0, '#ffffff'], [0.38, '#e2e4ea'], [0.52, '#8a8e99'], [0.64, '#f4f5f8'], [1, '#a9adb7']]
+            .forEach(([o, c]) => m.addColorStop(o as number, c as string));
+          ix.fillStyle = m;
+          ix.fillRect(0, 0, W, H);
+          ix.globalCompositeOperation = 'source-over';
+          place();
+          draw(-1);
+        }
+
+        // s in 0..1: position of the light band; -1 for none
+        function draw(s: number) {
+          g.clearRect(0, 0, W, H);
+          g.drawImage(ink, 0, 0);
+          if (s < 0) return;
+          const x = -0.3 * W + s * 1.6 * W;
+          const band = g.createLinearGradient(x - 60 * dpr, 0, x + 60 * dpr, H * 0.4);
+          band.addColorStop(0, 'rgba(255,255,255,0)');
+          band.addColorStop(0.5, 'rgba(255,255,255,0.95)');
+          band.addColorStop(1, 'rgba(255,255,255,0)');
+          g.globalCompositeOperation = 'source-atop'; // only where there is ink
+          g.fillStyle = band;
+          g.fillRect(0, 0, W, H);
+          g.globalCompositeOperation = 'source-over';
+        }
+
+        let shine = 0, running = false;
+        function sweep(now: number) {
+          const s = (now - shine) / 1400;
+          draw(s > 1 ? -1 : s);
+          if (s <= 1) requestAnimationFrame(sweep);
+          else running = false;
+        }
+        const run = () => {
+          if (running || calm) return;
+          running = true;
+          shine = performance.now();
+          requestAnimationFrame(sweep);
+        };
+        fig.addEventListener('pointerenter', run);
+
+        img.decode().then(() => {
+          build();
+          addEventListener('resize', build);
+          if (!calm) setInterval(run, 6500);
+        });
+      }
+
+      function begin() {
+        Sigil.run({
+          canvas: '#frangipani-braille', mode: 'braille', compose: 'frangipani', intro: 'radial', introMs: 2400,
+          lens: 'glitch', lensR: 120, base: 0.82, flicker: 6, breathe: true,
+        });
+        chromeBloom(performance.now());
+        signature();
+      }
+      if (home.classList.contains('is-active')) begin();
+      else {
+        const mo = new MutationObserver(() => {
+          if (!home.classList.contains('is-active')) return;
+          mo.disconnect();
+          begin();
+        });
+        mo.observe(home, { attributes: true, attributeFilter: ['class'] });
+      }
+    </script>
+  </body>
+</html>
