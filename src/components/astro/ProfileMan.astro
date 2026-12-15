@@ -25,19 +25,20 @@ const bio = [
     <figure class="pm-fig">
       <canvas class="pm-sig" id="pm-sig" aria-hidden="true"></canvas>
       <img src="/images/nahian.webp" alt="Sajid Al Nahian" loading="lazy" />
-      <figcaption>1800 × 2400</figcaption>
+      <canvas class="pm-render" id="pm-render" aria-hidden="true"></canvas>
+      <figcaption id="pm-cap">1800 × 2400</figcaption>
     </figure>
 
     <h2>NAME</h2>
-    <div class="pm-sec">{name}</div>
+    <div class="pm-sec pm-name">{name}</div>
 
     <h2>DETAILS</h2>
     <dl class="pm-sec">
-      {details.map(([k, v]) => <div class="pm-kv"><dt>{k}</dt><dd>{v}</dd></div>)}
+      {details.map(([k, v], r) => <div class="pm-kv" style={`--r:${r}`}><dt>{k}</dt><dd>{v}</dd></div>)}
     </dl>
 
     <h2>DESCRIPTION</h2>
-    <p class="pm-sec pm-bio">{bio.map((s) => <span class="pm-s">{s} </span>)}</p>
+    <p class="pm-sec pm-bio">{bio.join(' ')}</p>
 
     <div class="pm-ft"></div>
   </div>
@@ -55,14 +56,39 @@ const bio = [
   .pm-fig { position: relative; float: right; margin: 0 0 1.5rem 3rem; width: 21rem; }
   /* cyber-sigil corner: sits over the image's top-right corner, reaching out above and beside it */
   .pm-sig { position: absolute; z-index: 3; right: -198px; top: -220px; width: 520px; height: 500px; pointer-events: none; }
-  .pm-fig img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; outline: 1px solid rgba(255, 255, 255, 0.14); outline-offset: 6px; }
+  .pm-fig img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
   .pm-fig figcaption { margin-top: 0.9rem; font-size: 0.66rem; letter-spacing: 0.1em; color: var(--dim, #787c88); }
   .pm-ft { clear: both; margin-top: 3rem; height: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 
-  /* the page writes itself in, section by section */
-  .pm-man > * { opacity: 0; transform: translateY(10px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--i, 0) * 0.09s); }
-  .pm.in .pm-man > * { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .pm-man > * { transition: none; opacity: 1; transform: none; } }
+  /* intro: portrait renders in tiles, headings and the name rise in, rows slide in, the bio rises in,
+     then the closing rule draws. Timings are hand-set to run about 3.4s. */
+  .pm-man > * { opacity: 0; }
+  .pm.in .pm-man > * { opacity: 1; }
+  /* the portrait renders in tiles like a Blender viewport: a spiral of buckets, each coarse and noisy, then clean */
+  .pm-fig img { opacity: 0; }
+  .pm-fig img.done { opacity: 1; }
+  .pm-render { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 3 / 4; display: block; pointer-events: none; }
+  .pm-fig figcaption { opacity: 0; }
+  .pm.in .pm-fig figcaption { animation: pm-fade 0.5s ease 0.1s forwards; }
+  .pm.in .pm-kv { animation: pm-row 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(1.2s + var(--r) * 0.12s); }
+  .pm.in .pm-bio { animation: pm-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 2.2s both; }
+  .pm-ft { transform: scaleX(0); transform-origin: left; }
+  .pm.in .pm-ft { animation: pm-rule 1s cubic-bezier(0.65, 0, 0.35, 1) 3s forwards; }
+  .pm.in .pm-man > h2, .pm.in .pm-name { animation: pm-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .pm.in .pm-man > h2:nth-of-type(1) { animation-delay: 0.15s; }
+  .pm.in .pm-name { animation-delay: 0.3s; }
+  .pm.in .pm-man > h2:nth-of-type(2) { animation-delay: 1s; }
+  .pm.in .pm-man > h2:nth-of-type(3) { animation-delay: 1.9s; }
+  @keyframes pm-fade { to { opacity: 1; } }
+  @keyframes pm-row { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes pm-rule { to { transform: scaleX(1); } }
+  @keyframes pm-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .pm-skip *, .pm-skip *::after { animation: none !important; }
+  .pm-skip .pm-fig img { opacity: 1; } .pm-skip .pm-render { display: none; } .pm-skip .pm-fig figcaption { opacity: 1; } .pm-skip .pm-ft { transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .pm *, .pm *::after { animation: none !important; }
+    .pm-fig img { opacity: 1; } .pm-render { display: none; } .pm-fig figcaption { opacity: 1; } .pm-ft { transform: none; }
+  }
   @media (max-width: 760px) {
     .pm-fig { float: none; margin: 0 0 1.5rem; }
     .pm-sig { display: none; }
@@ -96,17 +122,90 @@ const bio = [
       return [cx, cy];
     };
     let t0 = 0;
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { t0 ||= performance.now(); o.disconnect(); } }).observe(sig);
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { t0 ||= performance.now() + 2300; o.disconnect(); } }).observe(sig);
     document.fonts.ready.then(() => Sigil.run({
       canvas: '#pm-sig', mode: 'braille', compose: 'corner', intro: 'radial', cell: () => [2, 4],
-      reveal: () => (/still/.test(location.search) ? 1 : t0 ? Math.min(1, (performance.now() - t0) / 2000) : 0),
+      reveal: () => (/still/.test(location.search) ? 1 : t0 ? Math.max(0, Math.min(1, (performance.now() - t0) / 2000)) : 0),
       lens: 'repel', lensR: 110, base: 0.9, flicker: 5, maxDpr: 2,
     }));
   }
 
   const pm = document.querySelector<HTMLElement>('.pm');
   if (pm) {
-    pm.querySelectorAll<HTMLElement>('.pm-man > *').forEach((el, i) => el.style.setProperty('--i', String(i)));
-    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { pm.classList.add('in'); io.disconnect(); } }, { threshold: 0.15 }).observe(pm);
+    const still = /still/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Blender-style tile render of the portrait: a centre-out spiral of buckets, 6 at a time. Each bucket is
+    // coarse and noisy, then sharper, then clean, with corner brackets while it is being worked on.
+    const portrait = pm.querySelector<HTMLImageElement>('.pm-fig img');
+    const rc = document.getElementById('pm-render') as HTMLCanvasElement | null;
+    const cap = document.getElementById('pm-cap');
+    const renderTiles = async () => {
+      if (!portrait || !rc) return;
+      const showAll = () => { portrait.classList.add('done'); rc.style.display = 'none'; if (cap) cap.textContent = capText; };
+      const capText = cap?.textContent ?? '';
+      try { await portrait.decode(); } catch { showAll(); return; }
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const W = (rc.width = Math.round(portrait.clientWidth * dpr)), H = (rc.height = Math.round(portrait.clientHeight * dpr));
+      const g = rc.getContext('2d');
+      if (!g || !W || !H) { showAll(); return; }
+      const T = 56 * dpr, cols = Math.ceil(W / T), rows = Math.ceil(H / T);
+      const tiles: { x: number; y: number; w: number; h: number; d: number }[] = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const x = c * T, y = r * T;
+        tiles.push({ x, y, w: Math.min(T, W - x), h: Math.min(T, H - y), d: Math.hypot(c - (cols - 1) / 2, (r - (rows - 1) / 2) * 0.9) + Math.atan2(r - rows / 2, c - cols / 2) * 0.05 });
+      }
+      tiles.sort((a, b) => a.d - b.d);
+      const sx = portrait.naturalWidth / W, sy = portrait.naturalHeight / H;
+      const small = document.createElement('canvas'), sg = small.getContext('2d')!;
+      const draw = (t: (typeof tiles)[number], block: number) => {
+        g.save();
+        g.beginPath(); g.rect(t.x, t.y, t.w, t.h); g.clip();
+        if (!block) g.drawImage(portrait, t.x * sx, t.y * sy, t.w * sx, t.h * sy, t.x, t.y, t.w, t.h);
+        else {
+          small.width = Math.ceil(t.w / block); small.height = Math.ceil(t.h / block);
+          sg.drawImage(portrait, t.x * sx, t.y * sy, t.w * sx, t.h * sy, 0, 0, small.width, small.height);
+          g.imageSmoothingEnabled = false;
+          g.drawImage(small, 0, 0, small.width, small.height, t.x, t.y, small.width * block, small.height * block);
+        }
+        g.restore();
+      };
+      const noise = (t: (typeof tiles)[number], amount: number) => {
+        for (let i = 0, n = (t.w * t.h * amount) / (dpr * dpr * 40); i < n; i++) {
+          g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.5)';
+          g.fillRect(t.x + Math.random() * t.w, t.y + Math.random() * t.h, dpr, dpr);
+        }
+      };
+      const brackets = (t: (typeof tiles)[number]) => {
+        const L = 9 * dpr, o = dpr, x0 = t.x + o, y0 = t.y + o, x1 = t.x + t.w - o, y1 = t.y + t.h - o;
+        g.strokeStyle = '#f4f1ff'; g.lineWidth = dpr; g.beginPath();
+        g.moveTo(x0, y0 + L); g.lineTo(x0, y0); g.lineTo(x0 + L, y0);
+        g.moveTo(x1 - L, y0); g.lineTo(x1, y0); g.lineTo(x1, y0 + L);
+        g.moveTo(x1, y1 - L); g.lineTo(x1, y1); g.lineTo(x1 - L, y1);
+        g.moveTo(x0 + L, y1); g.lineTo(x0, y1); g.lineTo(x0, y1 - L);
+        g.stroke();
+      };
+      const active: { t: (typeof tiles)[number]; start: number; dur: number }[] = [];
+      let next = 0, done = 0;
+      const step = (now: number) => {
+        while (active.length < 6 && next < tiles.length) active.push({ t: tiles[next++], start: now, dur: 240 + Math.random() * 160 });
+        for (let i = active.length - 1; i >= 0; i--) {
+          const { t, start, dur } = active[i], p = (now - start) / dur;
+          if (p >= 1) { draw(t, 0); active.splice(i, 1); done++; continue; }
+          if (p < 0.35) { draw(t, 12 * dpr); noise(t, 1); } else if (p < 0.7) { draw(t, 5 * dpr); noise(t, 0.5); } else { draw(t, 2 * dpr); noise(t, 0.15); }
+          brackets(t);
+        }
+        if (cap) cap.textContent = `rendering ${Math.round((done / tiles.length) * 100)}%`;
+        if (done < tiles.length) requestAnimationFrame(step);
+        else showAll();
+      };
+      requestAnimationFrame(step);
+    };
+
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      if (still) { pm.classList.add('in', 'pm-skip'); return; }
+      pm.classList.add('in');
+      renderTiles();
+    }, { threshold: 0.15 }).observe(pm);
   }
 </script>
