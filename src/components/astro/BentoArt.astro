@@ -1,0 +1,315 @@
+---
+// Detailed braille drawings for the four big works tiles, drawn by the lab sigil engine in dark
+// ink and brought in when the tile is hovered (the tile wipes grey, so dark dots read on it).
+// Each canvas is added to its tile by the script below; nothing is rendered on touch screens.
+---
+
+<style is:global>
+  .bento-art {
+    position: absolute; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.35s ease;
+    filter: drop-shadow(0 0 0.5px rgba(8, 8, 12, 0.5));
+  }
+  @media (hover: hover) { .bento-cell:hover .bento-art { opacity: 1; } }
+  @media (hover: none) { .bento-art { display: none; } }
+  /* ?still&art: show every tile in its hover state, for checking the drawings in a screenshot */
+  .is-still .bento-art { opacity: 1; }
+  .show-art .bento-cell::before { clip-path: inset(0) !important; }
+</style>
+
+<script>
+  import '../../../lab/sigil-core.js';
+  import '../../../lab/plumeria.js';
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const Sigil = (window as unknown as { Sigil: any }).Sigil;
+  type G = CanvasRenderingContext2D;
+  const TAU = Math.PI * 2;
+  const ink = (g: G) => { g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; };
+  // knock a closed path out of what is already drawn, then outline it, so wires pass behind nodes
+  const solid = (g: G, path: Path2D, w: number) => {
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.fill(path); g.restore();
+    g.lineWidth = w; g.stroke(path);
+  };
+  const rrect = (x: number, y: number, w: number, h: number, r: number) => {
+    const p = new Path2D();
+    p.roundRect(x, y, w, h, r);
+    return p;
+  };
+
+  // --- Nour: the plumeria branch from the docs homepage: a bloom, buds, spoon leaves on a stem
+  Sigil.compose.artNour = (g: G, W: number, H: number) => {
+    const { ribbon, bloom, leaf, bud } = Sigil.geo;
+    ink(g);
+    const bx = W * 0.58, by = H * 0.4, k = H / 250;
+    // stem sweeping in from the bottom-left to the bloom's throat
+    const pts = Array.from({ length: 61 }, (_, i) => {
+      const t = i / 60;
+      return [W * 0.02 + (bx - W * 0.02) * t, H * 1.02 - (H * 1.02 - by) * Math.pow(t, 0.8) - Math.sin(t * Math.PI) * H * 0.12];
+    });
+    ribbon(g, pts, 2.2, (t: number) => 0.6 + 0.4 * t);
+    leaf(g, W * 0.2, H * 0.84, -112, 110 * k, 1.7);
+    leaf(g, W * 0.38, H * 0.72, 62, 96 * k, 1.7);
+    bud(g, W * 0.86, H * 0.84, 24, 1.0 * k, 1.6);
+    bud(g, W * 0.92, H * 0.74, 44, 0.8 * k, 1.5);
+    bloom(g, bx, by, 1.02 * k, -10, 1.9);
+    return [bx, by];
+  };
+
+  // --- VoidCrate: an eclipse. A solid core, corona rings, orbit arcs and a sigil crown, void marks
+  Sigil.compose.artVoid = (g: G, W: number, H: number) => {
+    const { star, crescent, needle, sigil } = Sigil.geo;
+    ink(g);
+    const cx = W * 0.5, cy = H * 0.52, r = Math.min(W, H) * 0.235;
+    g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();                       // the void
+    for (const [d, w] of [[1.28, 1.6], [1.55, 1.1], [1.95, 0.8]] as const) {  // corona
+      g.lineWidth = w; g.beginPath(); g.arc(cx, cy, r * d, 0, TAU); g.stroke();
+    }
+    g.lineWidth = 1.2; g.setLineDash([2, 5]);                                  // dotted orbit, tilted
+    g.beginPath(); g.ellipse(cx, cy, r * 3.1, r * 0.9, -0.22, 0, TAU); g.stroke();
+    g.setLineDash([]);
+    crescent(g, cx, cy, r * 2.3, Math.PI * 0.62, Math.PI * 1.38, 2.2);
+    crescent(g, cx, cy, r * 2.3, -Math.PI * 0.38, Math.PI * 0.38, 2.2);
+    needle(g, cx, 0, cx, cy - r * 2.1, 1.6, 0.8);
+    needle(g, cx, cy + r * 2.1, cx, H, 1.6, 0.2);
+    star(g, cx, cy - r * 2.5, 5, 13, 1.8);
+    star(g, cx + r * 3, cy - r * 0.95, 4, 8, 1.4);
+    star(g, cx - r * 2.9, cy + r * 1.05, 3.5, 7, 1.3);
+    sigil(g, cx, cy, r * 1.1, 1);
+    // a crossed-out circle (∅), the empty set
+    const ex = W * 0.88, ey = H * 0.22, er = Math.min(W, H) * 0.07;
+    g.lineWidth = 1.5; g.beginPath(); g.arc(ex, ey, er, 0, TAU); g.moveTo(ex - er * 1.3, ey + er * 1.3); g.lineTo(ex + er * 1.3, ey - er * 1.3); g.stroke();
+    return [cx, cy];
+  };
+
+  // --- Cinnabar: an open book standing on its spine, turned to open rightwards (a "<"). Each wing
+  // has a cover, a stack of page edges and a curved inner page with lines of text; one passage is marked.
+  Sigil.compose.artBook = (g: G, W: number, H: number) => {
+    const { ribbon, star } = Sigil.geo;
+    ink(g);
+    const ax = W * 0.16, ay = H * 0.5, L = Math.min(W * 0.66, H * 0.64), th = 0.78; // spine point, wing length, half-opening
+    const pt = (d: number[], t: number, side: number, n: number[]) => [ax + d[0] * t + n[0] * side, ay + d[1] * t + n[1] * side];
+    for (const s of [-1, 1]) { // -1 upper wing, +1 lower wing
+      const d = [Math.cos(th), s * Math.sin(th)];
+      const out = [-Math.sin(th), s * Math.cos(th)]; // away from the opening's axis
+      const P = (t: number, side: number) => pt(d, t, side, out); // side > 0 outward, < 0 toward the middle
+      // cover: a thick line along the outside, with a lip at the tip
+      ribbon(g, Array.from({ length: 41 }, (_, i) => P((L * i) / 40, 0)), 2.4, () => 1);
+      const tip = P(L, 0), lip = P(L, 5);
+      g.lineWidth = 1.5; g.beginPath(); g.moveTo(tip[0], tip[1]); g.lineTo(lip[0], lip[1]); g.stroke();
+      // page block: edges parallel to the cover, shorter toward the tip as the pages fan out
+      g.lineWidth = 1;
+      for (let i = 1; i <= 6; i++) {
+        const a0 = P(L * 0.02 * i, -i * 2.8), a1 = P(L * (1 - 0.02 * i), -i * 2.8);
+        g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); g.stroke();
+      }
+      // the open inner page: it fans out from the spine, so its width grows with the distance
+      const wd = (t: number) => 0.3 * t * (1 - 0.12 * Math.sin((t / L) * Math.PI));
+      const page = new Path2D();
+      const p0 = P(10, -21), p1 = P(L * 0.97, -21);
+      page.moveTo(p0[0], p0[1]); page.lineTo(p1[0], p1[1]);
+      for (let i = 20; i >= 0; i--) { const t = 14 + ((L * 0.95 - 14) * i) / 20, q = P(t, -(21 + wd(t))); page.lineTo(q[0], q[1]); }
+      page.closePath();
+      solid(g, page, 1.5);
+      // lines of text; the lower page has a marked passage
+      for (let i = 0; i < 4; i++) {
+        const f = 0.2 + i * 0.2, t0 = L * 0.22, t1 = L * (0.55 + 0.38 * (((i * 5 + (s > 0 ? 2 : 0)) % 4) / 3));
+        const pts = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => { const t = t0 + ((t1 - t0) * k) / 8; return P(t, -(21 + wd(t) * f)); });
+        if (s > 0 && (i === 1 || i === 2)) { ribbon(g, pts, 2.2, () => 1); continue; }
+        g.lineWidth = 1; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts) g.lineTo(q[0], q[1]); g.stroke();
+      }
+    }
+    // spine: a small flat block where the two wings meet, and a ribbon hanging out of it
+    g.lineWidth = 1.5; g.beginPath(); g.roundRect(ax - 11, ay - 9, 11, 18, 1.5); g.stroke();
+    ribbon(g, Array.from({ length: 16 }, (_, i) => [ax - 11 - i * 1.4, ay + 2 + Math.sin(i / 2.2) * 2 + i * 0.6]), 1.6, (t: number) => 1 - 0.7 * t);
+    star(g, W * 0.9, H * 0.14, 4, 11, 1.6);
+    return [ax, ay];
+  };
+
+  // --- RTQLATE: a mind map laid out as a tree, root on the left, low pill nodes, curved branches
+  Sigil.compose.artGraph = (g: G, W: number, H: number) => {
+    ink(g);
+    const u = W / 330, nh = 13 * u;
+    type T = { id: string; kids?: T[]; w: number };
+    const tree: T = { id: 'goal', w: 0.2, kids: [
+      { id: 'plan', w: 0.2, kids: [{ id: 'spec', w: 0.22 }, { id: 'schema', w: 0.22 }, { id: 'review', w: 0.22 }] },
+      { id: 'build', w: 0.2, kids: [{ id: 'api', w: 0.22 }, { id: 'ui', w: 0.22 }, { id: 'tests', w: 0.22 }] },
+      { id: 'ship', w: 0.2, kids: [{ id: 'release', w: 0.22 }] },
+    ] };
+    const colX = [0.01, 0.29, 0.6];
+    const leaves: T[] = [];
+    (function walk(n: T) { n.kids ? n.kids.forEach(walk) : leaves.push(n); })(tree);
+    const pos = new Map<T, [number, number]>(); // node -> [x, centre y]
+    leaves.forEach((l, i) => pos.set(l, [colX[2] * W, (H * 0.08) + ((H * 0.84) * i) / (leaves.length - 1)]));
+    const place = (n: T, depth: number): number => {
+      if (!n.kids) return pos.get(n)![1];
+      const ys = n.kids.map((k) => place(k, depth + 1));
+      const y = (Math.min(...ys) + Math.max(...ys)) / 2;
+      pos.set(n, [colX[depth] * W, y]);
+      return y;
+    };
+    place(tree, 0);
+    // branches first, so the nodes cover their ends
+    g.lineWidth = 1.5;
+    const branch = (n: T) => n.kids?.forEach((k) => {
+      const [x1, y1] = pos.get(n)!, [x2, y2] = pos.get(k)!;
+      const sx = x1 + n.w * W, mid = (sx + x2) / 2;
+      g.beginPath(); g.moveTo(sx, y1); g.bezierCurveTo(mid, y1, mid, y2, x2, y2); g.stroke();
+      branch(k);
+    });
+    branch(tree);
+    const draw = (n: T, depth: number) => {
+      const [x, y] = pos.get(n)!, w = n.w * W;
+      const path = rrect(x, y - nh / 2, w, nh, nh / 2);
+      solid(g, path, 1.5);
+      if (depth === 0) { g.fill(path); g.save(); g.globalCompositeOperation = 'destination-out'; g.fillRect(x + w * 0.22, y - 1.2 * u, w * 0.56, 2.4 * u); g.restore(); }
+      else { g.lineWidth = 1.1; g.beginPath(); g.moveTo(x + w * 0.2, y); g.lineTo(x + w * (depth === 1 ? 0.72 : 0.6 + 0.12 * (n.id.length % 3)), y); g.stroke(); }
+      if (depth < 2) { g.beginPath(); g.arc(x + w, y, 2.6 * u, 0, TAU); g.fill(); }
+      n.kids?.forEach((k) => draw(k, depth + 1));
+    };
+    draw(tree, 0);
+    return [W * 0.1, H * 0.5];
+  };
+
+  // --- the four small tiles: sit (git branch graph), spade (the suit), Qwerkeys (piano keys), dryve (cloud)
+  const dot = (g: G, x: number, y: number, r: number, fill: boolean) => {
+    const p = new Path2D(); p.arc(x, y, r, 0, TAU);
+    if (fill) { g.fill(p); } else solid(g, p, 1.5);
+  };
+  Sigil.compose.artSit = (g: G, W: number, H: number) => {
+    ink(g); g.lineWidth = 1.5;
+    const m = H * 0.74, b = H * 0.2, r = H * 0.075;
+    const xs = [0.07, 0.27, 0.47, 0.67, 0.9].map((f) => f * W);
+    g.beginPath(); g.moveTo(xs[0], m); g.lineTo(xs[4], m); g.stroke();                       // main
+    g.beginPath(); g.moveTo(xs[1], m); g.bezierCurveTo(xs[1] + W * 0.1, m, xs[1] + W * 0.04, b, xs[1] + W * 0.16, b);
+    g.lineTo(xs[3] - W * 0.06, b); g.bezierCurveTo(xs[3] + W * 0.05, b, xs[3] - W * 0.04, m, xs[3], m); g.stroke(); // feature branch
+    xs.forEach((x, i) => dot(g, x, m, r, i === 4));                                           // commits on main (head filled)
+    [xs[1] + W * 0.2, xs[2] + W * 0.1].forEach((x) => dot(g, x, b, r, false));                // commits on the branch
+    return [W / 2, H / 2];
+  };
+  Sigil.compose.artSpade = (g: G, W: number, H: number) => {
+    ink(g);
+    const cx = W / 2, top = H * 0.05, hh = H * 0.9, hw = Math.min(W * 0.34, hh * 0.46);
+    const path = (k: number) => {
+      const p = new Path2D(), y = (f: number) => top + hh * (0.5 + (f - 0.5) * k), x = (f: number) => cx + hw * f * k;
+      p.moveTo(cx, y(0));
+      p.bezierCurveTo(x(0.25), y(0.2), x(1.05), y(0.42), x(1.05), y(0.62));
+      p.bezierCurveTo(x(1.05), y(0.82), x(0.45), y(0.86), x(0.1), y(0.68));
+      p.bezierCurveTo(x(0.14), y(0.86), x(0.22), y(0.95), x(0.5), y(1));
+      p.lineTo(x(-0.5), y(1));
+      p.bezierCurveTo(x(-0.22), y(0.95), x(-0.14), y(0.86), x(-0.1), y(0.68));
+      p.bezierCurveTo(x(-0.45), y(0.86), x(-1.05), y(0.82), x(-1.05), y(0.62));
+      p.bezierCurveTo(x(-1.05), y(0.42), x(-0.25), y(0.2), cx, y(0));
+      p.closePath(); return p;
+    };
+    g.lineWidth = 1.5; g.stroke(path(1)); g.fill(path(0.74));
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 1.4;           // a shine across the lobe
+    g.beginPath(); g.moveTo(cx - hw * 0.45, top + hh * 0.5); g.quadraticCurveTo(cx - hw * 0.5, top + hh * 0.38, cx - hw * 0.2, top + hh * 0.3); g.stroke();
+    g.restore();
+    return [cx, H / 2];
+  };
+  Sigil.compose.artKeys = (g: G, W: number, H: number) => {
+    ink(g); g.lineWidth = 1.4;
+    const n = 7, kw = W / n, top = H * 0.04, bot = H * 0.96;
+    for (let i = 0; i < n; i++) {
+      const r = rrect(i * kw + 0.5, top, kw - 1, bot - top, 2);
+      g.stroke(r);
+      if (i === 2) { g.save(); g.clip(r); for (let y = top; y < bot; y += 3.4) { g.beginPath(); g.moveTo(i * kw, y); g.lineTo(i * kw + kw, y - 6); g.stroke(); } g.restore(); } // a held key
+    }
+    for (const i of [0, 1, 3, 4, 5]) {                                                         // black keys: 2 + 3
+      const r = rrect((i + 1) * kw - kw * 0.3, top, kw * 0.6, (bot - top) * 0.6, 1.5);
+      g.save(); g.globalCompositeOperation = 'destination-out'; g.fill(r); g.restore(); g.fill(r);
+    }
+    return [W / 2, H / 2];
+  };
+  Sigil.compose.artCloud = (g: G, W: number, H: number) => {
+    ink(g);
+    const yb = H * 0.62, lw = 1.5;
+    const shapes: [number, number, number][] = [[W * 0.24, yb - H * 0.12, H * 0.16], [W * 0.44, yb - H * 0.26, H * 0.26], [W * 0.68, yb - H * 0.17, H * 0.2], [W * 0.82, yb - H * 0.08, H * 0.1]];
+    const all = (edge: boolean) => { for (const [x, y, r] of shapes) { const p = new Path2D(); p.arc(x, y, r, 0, TAU); g.fill(p); if (edge) g.stroke(p); } g.fill(rrect(W * 0.24, yb - H * 0.2, W * 0.58, H * 0.2, 4)); };
+    g.lineWidth = lw * 2; all(true);                                                              // thick blob...
+    g.save(); g.globalCompositeOperation = 'destination-out'; all(false); g.restore(); // ...hollowed to leave an outline
+    const ax = W * 0.5; g.lineWidth = 1.6;                                                    // download arrow inside
+    g.beginPath(); g.moveTo(ax, yb - H * 0.28); g.lineTo(ax, yb - H * 0.02); g.moveTo(ax - H * 0.1, yb - H * 0.12); g.lineTo(ax, yb - H * 0.02); g.lineTo(ax + H * 0.1, yb - H * 0.12); g.stroke();
+    g.setLineDash([1.5, 4]); g.beginPath(); g.moveTo(W * 0.22, yb + H * 0.12); g.lineTo(W * 0.78, yb + H * 0.12); g.stroke(); g.setLineDash([]);
+    return [W / 2, H / 2];
+  };
+
+  // --- OV1: Miruku, the ghost cat, as a dark halftone of its own artwork (dot size follows the
+  // ink: dense outline, eyes and mouth, soft body, a lighter highlight) so the fine detail survives.
+  function ghost(cell: HTMLElement) {
+    const c = document.createElement('canvas');
+    c.className = 'bento-art';
+    c.setAttribute('aria-hidden', 'true');
+    const w = 300, h = 347;
+    Object.assign(c.style, { right: '20px', top: '12px', width: `${w}px`, height: `${h}px` });
+    cell.prepend(c);
+    const img = new Image();
+    img.onload = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2), step = 2.7;
+      c.width = w * dpr; c.height = h * dpr;
+      const src = document.createElement('canvas');
+      src.width = Math.round(w / step); src.height = Math.round(h / step);
+      const sg = src.getContext('2d', { willReadFrequently: true })!;
+      sg.drawImage(img, 0, 0, src.width, src.height);
+      const px = sg.getImageData(0, 0, src.width, src.height).data;
+      const g = c.getContext('2d')!;
+      g.scale(dpr, dpr); g.fillStyle = '#08080c';
+      for (let y = 0; y < src.height; y++) for (let x = 0; x < src.width; x++) {
+        const i = (y * src.width + x) * 4, r = px[i], gr = px[i + 1], b = px[i + 2], lum = 0.3 * r + 0.59 * gr + 0.11 * b;
+        const fx = x / src.width, fy = y / src.height;
+        const face = fx > 0.33 && fx < 0.81 && fy > 0.3 && fy < 0.56;
+        const pink = r > 180 && gr < 175 && r - gr > 40;
+        let v: number;
+        if (face && lum < 70) v = 1;
+        else if (pink) v = 0.55;
+        else if (lum > (fy > 0.5 ? 72 : 112)) v = 0.1 + 0.9 * Math.pow(1 - lum / 255, 1.15);
+        else continue;
+        g.beginPath(); g.arc((x + 0.5) * step, (y + 0.5) * step, step * 0.5 * Math.sqrt(v) * 1.05, 0, TAU); g.fill();
+      }
+    };
+    img.src = '/images/miruku-ghost.png';
+  }
+
+  // --- wire each drawing into its tile, brought in while the tile is hovered
+  const tiles: Record<string, { compose: string; box: [number, number, number, number]; cell?: [number, number] }> = {
+    // [right, top, width, height] in px, in the tile's empty upper area
+    Nour: { compose: 'artNour', box: [18, 14, 340, 250] },
+    RTQLATE: { compose: 'artGraph', box: [18, 14, 340, 230] },
+    VoidCrate: { compose: 'artVoid', box: [14, 10, 250, 150] },
+    Cinnabar: { compose: 'artBook', box: [14, 8, 250, 165] },
+    sit: { compose: 'artSit', box: [16, 14, 120, 66], cell: [4, 7] },
+    spade: { compose: 'artSpade', box: [22, 10, 66, 72], cell: [4, 7] },
+    Qwerkeys: { compose: 'artKeys', box: [16, 14, 126, 66], cell: [4, 7] },
+    dryve: { compose: 'artCloud', box: [16, 10, 120, 76], cell: [4, 7] },
+  };
+  const still = /still/.test(location.search);
+  if (still && /art/.test(location.search)) document.body.classList.add('show-art');
+  let n = 0;
+  document.querySelectorAll<HTMLElement>('.bento-cell').forEach((cell) => {
+    const name = cell.querySelector('.bento-roll > span')?.textContent?.trim() ?? '';
+    if (name === 'OV1') { ghost(cell); return; }
+    const t = tiles[name];
+    if (!t) return;
+    const c = document.createElement('canvas');
+    c.className = 'bento-art';
+    c.id = `bento-art-${n++}`;
+    c.setAttribute('aria-hidden', 'true');
+    const [right, top, w, h] = t.box;
+    Object.assign(c.style, { right: `${right}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` });
+    cell.prepend(c);
+    let p = still ? 1 : 0, target = still ? 1 : 0, last = performance.now();
+    cell.addEventListener('pointerenter', () => (target = 1));
+    cell.addEventListener('pointerleave', () => (target = 0));
+    Sigil.run({
+      canvas: `#${c.id}`, mode: 'braille', compose: t.compose, intro: 'radial', cell: () => t.cell ?? [4, 8],
+      ink: '#08080c', lens: 'none', flicker: 0, base: 1,
+      // eases toward 1 while hovered (drawn out from the middle), and back to 0 after
+      reveal: () => {
+        const now = performance.now();
+        p += (target - p) * Math.min(1, (now - last) / 260);
+        last = now;
+        return still ? 1 : p;
+      },
+    });
+  });
+</script>
