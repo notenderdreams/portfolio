@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>sigil lab · v9</title><link rel="stylesheet" href="lab.css"></head>
+<body>
+<script src="sigil-core.js"></script>
+<script src="ascii-video.js"></script>
+<script>
+  AsciiVideo({ src: '../public/video/landing_bg.mp4', ramp: 'ascii', gain: 1.2, glow: 6 });
+  Sigil.chrome('ascii video + braille sigils', 'v8 slightly dimmer, with the animated braille twin sigils from v1 floating over it.');
+  Sigil.run({ mode: 'braille', compose: 'twin', lens: 'none', base: 0.8 });
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>sigil lab · v7</title><link rel="stylesheet" href="lab.css"></head>
+<body>
+<script src="sigil-core.js"></script>
+<script>
+  Sigil.chrome('type wall', 'Whole screen is a faint wall of asm / DSP / color-pipeline tokens; the twin sigils are carved into it as brighter text. Cursor glitches the carving.');
+  Sigil.run({ mode: 'wall', compose: 'twin', glow: 3, cell: (s) => (s ? [6, 11] : [8, 14]), base: 0.85, intro: 'decode', flicker: 8 });
+</script>
+</body>
+</html>

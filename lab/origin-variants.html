@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>origin · variants</title>
+<link rel="stylesheet" href="lab.css">
+<style>
+  html, body { overflow: auto; height: auto; }
+  body { background: #050507; }
+
+  /* Jump bar */
+  .jump { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; gap: .3rem; justify-content: center; padding: .7rem;
+    background: linear-gradient(#050507 60%, transparent); font-size: .7rem; }
+  .jump a { padding: .3rem .65rem; border: 1px solid rgba(255,255,255,.1); color: #787c88; text-decoration: none; letter-spacing: .08em; }
+  .jump a.on { color: #f0f0f5; border-color: rgba(255,255,255,.45); }
+
+  /* Variant divider */
+  .variant { position: relative; border-top: 1px solid rgba(255,255,255,.1); }
+  .vhead { position: relative; z-index: 2; display: flex; align-items: baseline; gap: 1.2rem; max-width: min(84rem, 94vw); margin: 0 auto;
+    padding: 4.5rem clamp(1.5rem, 4vw, 3.5rem) 0; }
+  .vhead b { font: 400 2.6rem/1 'Cinzel', serif; color: #f0f0f5; }
+  .vhead span { font: 400 .95rem 'Cinzel', serif; letter-spacing: .1em; color: #f0f0f5; }
+  .vhead p { margin-left: auto; max-width: 30rem; font-size: .7rem; color: #787c88; text-align: right; }
+
+  /* Shared section anatomy */
+  .origin { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 2rem;
+    max-width: min(84rem, 94vw); margin: 0 auto; padding: 0 clamp(1.5rem, 4vw, 3.5rem); }
+  .label { grid-column: 1 / -1; margin: 3rem 0 0; font: 400 .72rem 'JetBrains Mono', monospace; letter-spacing: .16em;
+    text-transform: uppercase; color: rgba(240,240,245,.88); }
+  .sig { position: sticky; top: 0; height: 100vh; align-self: start; }
+  .sig canvas { width: 100%; height: 100%; display: block; }
+  .text { position: relative; padding: 12vh 0 30vh; }
+  .story { position: relative; margin: 0; padding: 0; list-style: none; }
+  .story li { position: relative; font: 400 clamp(1.02rem, 1.5vw, 1.3rem)/1.9 'Cinzel', serif; letter-spacing: .02em; color: #f1eee5;
+    opacity: .14; filter: blur(2px); transform: translateY(8px);
+    transition: opacity .9s cubic-bezier(.22,1,.36,1), filter .9s, transform .9s cubic-bezier(.22,1,.36,1), color .6s; }
+  .story li.lit { opacity: 1; filter: none; transform: none; }
+  .story li + li { margin-top: .35rem; }
+  .story li.last { margin-top: 2.2rem; font-size: clamp(1.15rem, 1.8vw, 1.55rem); }
+
+  /* A — refined: right-aligned, a hairline on the right fills as you read */
+  .A .text { text-align: right; padding-right: 2.4rem; }
+  .A .meter { position: absolute; right: 0; top: 12vh; bottom: 30vh; width: 1px; background: rgba(255,255,255,.08); }
+  .A .meter i { position: absolute; left: 0; right: 0; top: 0; height: var(--fill, 0%); background: linear-gradient(transparent, #f1eff8);
+    box-shadow: 0 0 8px rgba(255,255,255,.6); transition: height .9s cubic-bezier(.22,1,.36,1); }
+  .A .story li.last::before { content: ''; display: block; width: 3rem; height: 1px; margin: 0 0 1.4rem auto; background: rgba(241,238,229,.5); }
+
+  /* B — focus: roman numerals hang in the gutter, only the current line is full white */
+  .B .text { padding-left: 3.2rem; }
+  .B .story li .n { position: absolute; left: -3.2rem; width: 2.4rem; text-align: right; font-size: .72em; color: #787c88; letter-spacing: .08em; }
+  .B .story li.lit { opacity: .42; }
+  .B .story li.cur { opacity: 1; text-shadow: 0 0 24px rgba(255,255,255,.18); }
+  .B .story li.cur .n { color: #f0f0f5; }
+
+  /* C — the story builds the sigil: it assembles as lines light */
+  .C .text { text-align: right; }
+  .C .story li.last { letter-spacing: .06em; }
+
+  /* D — braille ticks: each line opens with a braille cell that gains dots as the story goes */
+  .D .origin { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+  .D .sig { grid-column: 2; grid-row: 2; }
+  .D .text { grid-column: 1; grid-row: 2; padding-left: 2.6rem; }
+  .D .story li .n { position: absolute; left: -2.6rem; font: 400 1.25em/1.5 'Apple Braille', 'Segoe UI Symbol', monospace; color: #787c88; transition: color .6s, text-shadow .6s; }
+  .D .story li.lit .n { color: #f4f1ff; text-shadow: 0 0 8px rgba(255,255,255,.7); }
+
+  /* E — ramp glow: ASCII density sigil with halo, lines fade from cool grey to warm white */
+  .E .story li { color: #9aa0ad; }
+  .E .story li.lit { color: #f4eee2; }
+  .E .text { text-align: right; }
+
+  /* F — readable: serif sentence case instead of small caps, Cinzel only for the closing line */
+  .F .story li { font: 400 clamp(1.3rem, 2vw, 1.75rem)/1.5 'Instrument Serif', serif; letter-spacing: 0; }
+  .F .story li + li { margin-top: .8rem; }
+  .F .story li.last { font: 400 clamp(1.1rem, 1.6vw, 1.35rem)/1.6 'Cinzel', serif; letter-spacing: .04em; }
+  .F .text { padding-left: 1rem; }
+
+  /* G — needle rail: a thin sigil-style needle with a dot per beat, filling as you read */
+  .G .text { padding-left: 2.6rem; }
+  .G .rail { position: absolute; left: .6rem; top: 12vh; bottom: 30vh; width: 1px; background: linear-gradient(rgba(255,255,255,.12), rgba(255,255,255,.04)); }
+  .G .rail i { position: absolute; left: 0; right: 0; top: 0; height: var(--fill, 0%); background: #f1eff8; box-shadow: 0 0 8px rgba(255,255,255,.7);
+    transition: height .9s cubic-bezier(.22,1,.36,1); }
+  .G .story li::before { content: ''; position: absolute; left: -2.3rem; top: .85em; width: 5px; height: 5px; border-radius: 50%;
+    background: #050507; border: 1px solid rgba(255,255,255,.35); transition: background .6s, box-shadow .6s, border-color .6s; }
+  .G .story li.lit::before { background: #f4f1ff; border-color: #f4f1ff; box-shadow: 0 0 10px rgba(255,255,255,.9); }
+
+  @media (max-width: 820px) {
+    .origin { display: block; }
+    .sig { position: relative; height: 60vh; }
+    .text { padding: 4vh 0 16vh; }
+    .vhead { flex-wrap: wrap; }
+    .vhead p { margin-left: 0; text-align: left; }
+  }
+</style>
+</head>
+<body>
+<nav class="jump" id="jump"></nav>
+<main id="root"></main>
+
+<script src="sigil-core.js"></script>
+<script>
+  const STORY = [
+    'When I was 15, I started learning music.',
+    'I wanted to make covers for my tracks, so I learned photo manipulation.',
+    'I kept getting stuck trying to relight images, which is why I picked up Blender.',
+    'Then I learned DaVinci Resolve to edit videos and grade them properly.',
+    'Blender rendered slowly, so I moved into Unreal.',
+    'In Unreal I found things I wanted to fix, and that is how I ended up learning programming.',
+    'That is pretty much how I got here.',
+  ];
+  const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii'];
+  const BRAILLE = ['⠁', '⠃', '⠇', '⡇', '⡏', '⡟', '⣿'];
+
+  const VARIANTS = [
+    { id: 'A', name: 'refined', note: 'v1 cleaned up. Sparkle replaced by a hairline meter on the right that fills as you read; a short rule sets off the closing line.',
+      sigil: { compose: 'solo' }, extra: '<span class="meter"><i></i></span>' },
+    { id: 'B', name: 'focus', note: 'One line at a time: the current sentence is full white, read lines settle back, roman numerals hang in the gutter.',
+      sigil: { compose: 'solo' }, prefix: ROMAN },
+    { id: 'C', name: 'story builds the sigil', note: 'No intro animation: the sigil assembles outward as each line lights, finished on the last line.',
+      sigil: { compose: 'solo', buildWithStory: true } },
+    { id: 'D', name: 'braille ticks', note: 'Flipped: story left, flourish sigil right. Each line opens with a braille cell that gains dots as the story goes on.',
+      sigil: { compose: 'swashSolo', dither: 0.45 }, prefix: BRAILLE },
+    { id: 'E', name: 'ramp glow', note: 'Cross sigil in ASCII density characters with a glow halo instead of braille dots. Lines warm from grey to white.',
+      sigil: { compose: 'crossSolo', mode: 'ramp', glow: 5, base: 0.8 } },
+    { id: 'F', name: 'readable', note: 'Sentence-case serif for the story (easier to read than all small caps); Cinzel only for the closing line.',
+      sigil: { compose: 'solo' } },
+    { id: 'G', name: 'needle rail', note: 'A thin needle down the left with a dot per sentence; it fills and the dots ignite as you read.',
+      sigil: { compose: 'solo' }, extra: '<span class="rail"><i></i></span>' },
+  ];
+
+  const root = document.getElementById('root');
+  const jump = document.getElementById('jump');
+  const shot = /lit/.test(location.search); // screenshot mode: everything lit, no transitions
+
+  const only = new URLSearchParams(location.search).get('only'); // ?only=C shows one variant
+  for (const v of VARIANTS.filter((x) => !only || x.id === only)) {
+    jump.insertAdjacentHTML('beforeend', `<a href="#${v.id}">${v.id} · ${v.name}</a>`);
+    const items = STORY.map((t, i) =>
+      `<li class="${i === STORY.length - 1 ? 'last' : ''}">${v.prefix ? `<span class="n">${v.prefix[i]}</span>` : ''}${t}</li>`).join('');
+    root.insertAdjacentHTML('beforeend', `
+      <section class="variant ${v.id}" id="${v.id}">
+        <header class="vhead"><b>${v.id}</b><span>${v.name}</span><p>${v.note}</p></header>
+        <div class="origin">
+          <p class="label">02 / origin</p>
+          <div class="sig"><canvas></canvas></div>
+          <div class="text">${v.extra || ''}<ol class="story">${items}</ol></div>
+        </div>
+      </section>`);
+
+    const sec = document.getElementById(v.id);
+    const lines = [...sec.querySelectorAll('.story li')];
+    let progress = 0; // lines lit / total
+
+    const sync = () => {
+      const lit = lines.filter((l) => l.classList.contains('lit'));
+      progress = lit.length / lines.length;
+      lines.forEach((l) => l.classList.toggle('cur', l === lit[lit.length - 1]));
+      sec.style.setProperty('--fill', progress * 100 + '%');
+    };
+
+    if (shot) {
+      lines.forEach((l) => { l.style.transition = 'none'; l.classList.add('lit'); });
+      sync();
+    } else {
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => e.target.classList.toggle('lit', e.isIntersecting || e.boundingClientRect.top < 0));
+        sync();
+      }, { rootMargin: '0px 0px -35% 0px' });
+      lines.forEach((l) => io.observe(l));
+    }
+
+    const { buildWithStory, ...opts } = v.sigil;
+    Sigil.run({
+      canvas: `#${v.id} canvas`, mode: 'braille', lens: 'glitch', base: 0.75, flicker: 4,
+      ...opts,
+      // C: eased so the first line already shows the spine, the last line completes it
+      ...(buildWithStory && { reveal: () => (progress >= 1 ? 1 : 0.12 + 0.82 * progress) }),
+    });
+  }
+
+  // Highlight the variant in view
+  const spy = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) jump.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.hash === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('.variant').forEach((s) => spy.observe(s));
+</script>
+</body>
+</html>

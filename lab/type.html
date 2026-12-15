@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sigil lab · type</title>
+<link rel="stylesheet" href="lab.css">
+<style>
+  html, body { overflow: auto; }
+  main { max-width: 64rem; margin: 0 auto; padding: 5rem 2rem 8rem; display: grid; gap: 7rem; }
+  .k { font-size: .68rem; letter-spacing: .16em; color: #787c88; text-transform: uppercase; margin-bottom: 1.5rem; }
+
+  .cinzel { font-family: 'Cinzel', serif; }
+  .label { font: 400 .95rem 'Cinzel', serif; letter-spacing: .14em; color: rgba(240,240,245,.92); }
+  .title { font: 400 clamp(2rem, 4vw, 3rem) 'Cinzel', serif; letter-spacing: .04em; color: #f8f8fa;
+    text-shadow: 0 0 18px rgba(255,255,255,.18); }
+  .prose { font: 400 1.05rem/1.75 'Cinzel', serif; letter-spacing: .02em; color: #e8e6ef; }
+  .body { font: 300 1.05rem/1.7 'Plus Jakarta Sans', sans-serif; color: #c9cad2; max-width: 38rem; }
+
+  /* Ornament: four-point flare. Long axis = --ry, short = --rx. */
+  .flare { position: absolute; pointer-events: none; color: #f4f1ff; filter: drop-shadow(0 0 6px rgba(255,255,255,.55)); }
+  .flare svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  /* A — image 6: flare top-left, long needle down the block's left edge */
+  .a { position: relative; padding: 1.6rem 0 0 3.4rem; }
+  .a .flare { left: -1.4rem; top: -1.6rem; width: 5.4rem; height: 16rem; }
+
+  /* B — image 4: flare at the bottom-right corner of a right-aligned block */
+  .b { position: relative; text-align: right; padding-right: 4rem; }
+  .b .flare { right: -1rem; bottom: -3.5rem; width: 5rem; height: 13rem; }
+
+  /* C — image 5: flare on the left, horizontal needle running under the label */
+  .c { position: relative; padding-left: 4.6rem; }
+  .c .flare { left: -1rem; top: -2.4rem; width: 4.6rem; height: 9rem; }
+  .c .flare + .flare { left: 1rem; top: 1.25rem; width: 22rem; height: 1.2rem; }
+
+  /* D — inline mini flare as a bullet / label prefix */
+  .d { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+  .d span { display: inline-flex; align-items: center; gap: .7rem; }
+  .d svg { width: .9rem; height: 1.6rem; color: #f4f1ff; filter: drop-shadow(0 0 4px rgba(255,255,255,.6)); overflow: visible; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="currentColor" stop-opacity=".15" />
+      <stop offset=".5" stop-color="currentColor" />
+      <stop offset="1" stop-color="currentColor" stop-opacity=".15" />
+    </linearGradient>
+    <!-- concave four-point star in a 100x100 box; stretch the box to elongate it -->
+    <symbol id="flare" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path fill="url(#fl)" d="M50 0 C50 49.4 50.6 50 100 50 C50.6 50 50 50.6 50 100 C50 50.6 49.4 50 0 50 C49.4 50 50 49.4 50 0Z" />
+      <path fill="currentColor" d="M50 38 C50 48 51.5 50 62 50 C51.5 50 50 52 50 62 C50 52 48.5 50 38 50 C48.5 50 50 48 50 38Z" />
+      <path fill="currentColor" opacity=".7" d="M50 62 Q50.8 67.4 55 68 Q50.8 68.6 50 74 Q49.2 68.6 45 68 Q49.2 67.4 50 62Z" />
+    </symbol>
+    <symbol id="hair" viewBox="0 0 100 10" preserveAspectRatio="none">
+      <path fill="currentColor" d="M0 5 Q30 4.4 100 5 Q30 5.6 0 5Z" />
+    </symbol>
+  </defs>
+</svg>
+
+<main>
+  <section>
+    <p class="k">A · flare + descending needle (about)</p>
+    <div class="a">
+      <div class="flare"><svg><use href="#flare" /></svg></div>
+      <h2 class="title">Sajid Al Nahian</h2>
+      <p class="label" style="margin:.6rem 0 1.4rem">low-level software, 3D environment art &amp; electronic music</p>
+      <p class="body">Rust and C down to bare metal, SIMD audio DSP, Unreal and Blender environments, and a lot of time in Ableton and Resolve.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="k">B · right-aligned small-caps prose, corner flare</p>
+    <div class="b">
+      <div class="flare"><svg><use href="#flare" /></svg></div>
+      <p class="prose">A kernel that boots on bare metal,<br>a granular synth written sample by sample,<br>and worlds built one node at a time.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="k">C · section label with flare + hairline</p>
+    <div class="c">
+      <div class="flare"><svg><use href="#flare" /></svg></div>
+      <div class="flare"><svg><use href="#hair" /></svg></div>
+      <p class="label">03 / Selected Works</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="k">D · inline mini flares as label prefix</p>
+    <div class="d label">
+      <span><svg><use href="#flare" /></svg>01 / Profile</span>
+      <span><svg><use href="#flare" /></svg>02 / Origin</span>
+      <span><svg><use href="#flare" /></svg>04 / Drawer Inventory</span>
+      <span><svg><use href="#flare" /></svg>05 / Connect</span>
+    </div>
+  </section>
+</main>
+</body>
+</html>

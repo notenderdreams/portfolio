@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>sigil lab · v3</title><link rel="stylesheet" href="lab.css"></head>
+<body>
+<script src="sigil-core.js"></script>
+<script>
+  Sigil.chrome('line glyph mirror', 'Symmetric tattoo sigil, wings reaching both flanks. Strokes drawn with direction-matched ASCII (| / \\ - _), classic text-art look. Scanline intro, cursor pushes glyphs away.');
+  Sigil.run({ mode: 'lines', compose: 'mirror', intro: 'scan', lens: 'repel', cell: (s) => (s ? [6, 11] : [8, 15]), base: 0.7, flicker: 3 });
+</script>
+</body>
+</html>

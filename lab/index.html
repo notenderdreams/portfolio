@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sigil lab</title>
+<link rel="stylesheet" href="lab.css">
+<style>
+  html, body { overflow: auto; }
+  main { max-width: 72rem; margin: 0 auto; padding: 4rem 2rem; }
+  h1 { font: 400 2rem 'Cinzel', serif; letter-spacing: .06em; margin-bottom: .4rem; }
+  .sub { color: #787c88; margin-bottom: 2.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1.4rem; }
+  .card { display: block; text-decoration: none; border: 1px solid rgba(255,255,255,.08); background: #0c0d10; }
+  .card iframe { width: 200%; height: 200%; border: 0; transform: scale(.5); transform-origin: 0 0; pointer-events: none; }
+  .thumb { aspect-ratio: 16 / 9; overflow: hidden; }
+  .card div.t { padding: .8rem 1rem; }
+  .card b { font: 400 .95rem 'Cinzel', serif; letter-spacing: .06em; color: #f0f0f5; }
+  .card:hover { border-color: rgba(255,255,255,.3); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sigil Lab</h1>
+  <p class="sub">ASCII cybersigil hero backgrounds. Click a card for full screen. v8–v11 render the hero video live and need the lab server: <code>bun lab/serve.ts</code>. Arrow keys flip between versions there.</p>
+  <div class="grid" id="g"></div>
+  <p class="sub" style="margin-top:2.5rem"><a href="type.html">type.html</a>: Cinzel small caps + star flare ornaments for section headings.</p>
+  <p class="sub"><a href="origin-graph.html">origin-graph.html</a>: Origin section as a node graph that draws itself as you scroll.</p>
+  <p class="sub"><a href="origin-sigil.html">origin-sigil.html</a>: Origin section, cybersigil + story only (v1–v3).</p>
+  <p class="sub"><a href="origin-variants.html">origin-variants.html</a>: 7 refinements of origin v1 on one page (A–G).</p>
+  <p class="sub"><a href="origin-timeline.html">origin-timeline.html</a>: Origin as a cybersigil timeline that draws itself down the page; plumeria buds open into a bloom at the end.</p>
+  <p class="sub"><a href="landing.html">landing.html</a>: Landing hero: braille plumeria over a cybersigil needle.</p>
+  <p class="sub"><a href="landing-chrome.html">landing-chrome.html</a>: Same, no text; one frangipani bloom from frangipani.blend in silver chrome at the centre.</p>
+</main>
+<script>
+  const v = [
+    ['v1', 'Braille twin'], ['v2', 'Ramp glow cross'], ['v3', 'Line glyph mirror'], ['v4', 'Braille swash + embers'],
+    ['v5', 'Aberration cross'], ['v6', 'Hidden constellation'], ['v7', 'Type wall'],
+    ['v8', 'ASCII video · color glow'], ['v9', 'ASCII video + braille sigils'], ['v10', 'Braille video, sigil cut out'], ['v11', 'Glitch carve'], ['v12', 'Braille video'],
+  ];
+  g.innerHTML = v.map(([f, n]) =>
+    `<a class="card" href="${f}.html"><div class="thumb"><iframe src="${f}.html" loading="lazy" tabindex="-1"></iframe></div><div class="t"><b>${f} · ${n}</b></div></a>`).join('');
+</script>
+</body>
+</html>
