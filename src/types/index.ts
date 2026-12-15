@@ -29,9 +29,18 @@ export interface ProjectItem {
   tags: string[];
   category: string;
   githubUrl?: string;
+  size?: 'lg' | 'wide';
   isPrototype?: boolean;
   prototypeLabel?: string;
   prototypeImages?: ProjectPrototypeImage[];
+}
+
+export interface SmallProject {
+  name: string;
+  blurb: string;
+  lang: string;
+  url: string;
+  size?: 'lg' | 'wide';
 }
 
 export interface ToolItem {
