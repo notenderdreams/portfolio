@@ -93,6 +93,14 @@ const nearView = { rootMargin: '600px' };
       #home #archive-hero-date,
       #home #dhaka-time { color: #b9b6c4; }
 
+      /* the landing scrolls away with the page (no sticky drawer): profile follows it continuously */
+      #home.landing-screen { position: relative; overflow-x: clip; overflow-y: visible; }
+      /* the braille layer runs below the landing so the stem can carry on into the profile section */
+      #home .frangipani-bg { bottom: -60vh; overflow: visible; }
+      /* the stem keeps its width but fades out as it bends away */
+      #frangipani-braille { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 58%, transparent 90%); mask-image: linear-gradient(to bottom, #000 0, #000 58%, transparent 90%); }
+      main { background-color: transparent; }
+      #about.pm { background: transparent; }
       .about-ascii-wrap { position: relative; }
       .is-still #about *, .is-still #toolbox * { opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; }
 
@@ -186,7 +194,18 @@ const nearView = { rootMargin: '600px' };
         const nx = T.x, bx = T.x, by = T.y;
         const H = home.offsetHeight;
 
-        ribbon(g, line(nx, -40, nx, H + 40, 300), 3.4 * s, (t: number) => 0.5 + 0.5 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.15)), 3));
+        // main stem: straight down, then it bends left and runs off the screen at a constant width
+        const yb = H * 0.9, ye = H * 1.34;
+        const down = line(nx, -40, nx, yb, 220);
+        const bend = Array.from({ length: 90 }, (_, i) => {
+          const t = (i + 1) / 90, u = 1 - t;
+          return [0, 1].map((k) => u ** 3 * [nx, yb][k] + 3 * u * u * t * [nx, yb + (ye - yb) * 0.75][k] + 3 * u * t * t * [nx - W * 0.16, ye][k] + t ** 3 * [-60, ye + (ye - yb) * 0.08][k]);
+        });
+        const share = down.length / (down.length + bend.length);
+        ribbon(g, [...down, ...bend], 3.4 * s, (t: number) => {
+          const a = Math.min(1, t / share);
+          return 0.5 + 0.5 * Math.pow(Math.sin(Math.PI * Math.min(1, a * 1.15)), 3); // same width all the way out
+        });
         star(g, nx, by - 10 * s, 70 * s, 260 * s, 5.4 * s);
         star(g, nx - 210 * s, by + 250 * s, 16 * s, 34 * s, 3 * s);
         crescent(g, bx, by, 230 * s, -2.5, -0.9, 5 * s);
