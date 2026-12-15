@@ -538,7 +538,7 @@ export const OriginSection: React.FC = () => {
 
   return (
     <section ref={sectionRef} id="origin" className="origin-section">
-      <SectionLabel label="02 / origin" />
+      <SectionLabel label="--origin" />
 
       <div className="about-story" ref={storyRef}>
         <div ref={storyBackdropRef} className="about-story-backdrop" aria-hidden="true">

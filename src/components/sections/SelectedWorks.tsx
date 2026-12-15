@@ -17,7 +17,7 @@ const tiles: SmallProject[] = [
 
 export const SelectedWorks: React.FC = () => (
   <section id="work" className="section-spacer selected-works-section">
-    <SectionLabel label="03 / selected works" />
+    <SectionLabel label="--selected works" />
 
     <div className="small-works">
       <div className="bento">

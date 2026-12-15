@@ -81,7 +81,7 @@ export const AboutSection: React.FC = () => {
 
   return (
     <section ref={sectionRef} id="about" className="about-section">
-      <SectionLabel label="01 / profile" />
+      <SectionLabel label="--profile" />
 
       <div className="container about-container">
         <div className="about-profile-grid">
