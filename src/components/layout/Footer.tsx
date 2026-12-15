@@ -56,7 +56,7 @@ export const Footer: React.FC = () => {
           <div className="editorial-brand-col">
             <div className="editorial-brand-top">
               <div className="editorial-signature-block">
-                <img
+                <img loading="lazy" decoding="async"
                   src="/images/sign-bangla.webp"
                   alt="Sajid Al Nahian signature"
                   className="editorial-sign-bangla"

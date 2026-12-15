@@ -1,0 +1,94 @@
+---
+import '../../styles/boot.css';
+
+const TRACK_CHARS = 26;
+const EQUALS_STRING = '='.repeat(TRACK_CHARS + 2);
+
+const ASCII_ART = [
+  '                __                 __         ',
+  '   ____  ____  / /____  ____  ____/ /__  _____',
+  '  / __ \\/ __ \\/ __/ _ \\/ __ \\/ __  / _ \\/ ___/',
+  ' / / / / /_/ / /_/  __/ / / / /_/ /  __/ /    ',
+  '/_/ /_/\\____/\\__/\\___/_/ /_/\\__,_/\\___/_/     ',
+  '  ____/ /_______  ____ _____ ___  _____       ',
+  ' / __  / ___/ _ \\/ __ `/ __ `__ \\/ ___/       ',
+  '/ /_/ / /  /  __/ /_/ / / / / / (__  )        ',
+  '\\__,_/_/   \\___/\\__,_/_/ /_/ /_/____/',
+].join('\n');
+---
+
+<aside class="simple-loader-screen" id="kernel-boot" aria-label="Loading portfolio">
+  <div class="simple-loader-content">
+    <div class="loader-ascii-wrapper">
+      <pre class="loader-ascii-art loader-ascii-chrome" aria-hidden="true">{ASCII_ART}</pre>
+      <pre class="loader-ascii-art loader-ascii-colorful" aria-hidden="true">{ASCII_ART}</pre>
+    </div>
+    <div class="simple-loader-row">
+      <span class="simple-loader-label">loading</span>
+      <span class="cargo-bar-container">
+        <span class="cargo-bracket-edge">[</span>
+        <span class="cargo-track">
+          <span class="cargo-equals-stream" aria-hidden="true">{EQUALS_STRING}</span>
+          <span class="cargo-arrow-glide" aria-hidden="true">&gt;</span>
+        </span>
+        <span class="cargo-bracket-edge">]</span>
+      </span>
+    </div>
+  </div>
+</aside>
+
+<!-- Runs synchronously before first paint of the page body: no framework, no GSAP. -->
+<script is:inline define:vars={{ TRACK_CHARS }}>
+  (() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+
+    const boot = document.getElementById('kernel-boot');
+    const content = boot.querySelector('.simple-loader-content');
+    const row = boot.querySelector('.simple-loader-row');
+    const equals = boot.querySelector('.cargo-equals-stream');
+    const arrow = boot.querySelector('.cargo-arrow-glide');
+    const DURATION = 1850;
+    const max = TRACK_CHARS - 1;
+
+    document.body.style.overflow = 'hidden';
+    equals.style.width = '0ch';
+    arrow.style.transform = 'translate3d(0ch, 0, 0)';
+    arrow.style.opacity = '1';
+
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - start) / DURATION, 1);
+      if (p >= 0.995) {
+        equals.style.width = TRACK_CHARS + 'ch';
+        arrow.style.transform = 'translate3d(' + max + 'ch, 0, 0)';
+        arrow.style.opacity = '0';
+      } else {
+        equals.style.width = p * max + 'ch';
+        arrow.style.transform = 'translate3d(' + p * max + 'ch, 0, 0)';
+      }
+      if (p < 1) return requestAnimationFrame(tick);
+      finish();
+    };
+
+    const finish = () => {
+      boot.querySelector('.loader-ascii-chrome').classList.add('is-dimmed');
+      boot.querySelector('.loader-ascii-colorful').classList.add('is-active');
+      const done = document.createElement('div');
+      done.className = 'cargo-finished-line';
+      done.innerHTML =
+        '<span class="cargo-finished-tag">Finished</span>' +
+        '<span class="cargo-finished-details">`notenderdreams` portfolio [optimized] in 1.85s</span>';
+      content.replaceChild(done, row);
+
+      setTimeout(() => {
+        boot.classList.add('is-exiting');
+        document.body.style.overflow = '';
+        document.getElementById('home')?.classList.add('is-active');
+        setTimeout(() => boot.remove(), 850);
+      }, 520);
+    };
+
+    requestAnimationFrame(tick);
+  })();
+</script>

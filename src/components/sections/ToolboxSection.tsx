@@ -214,7 +214,7 @@ export const ToolboxSection: React.FC = () => {
               <div key={lang.name} className="language-grid-cell" title={lang.name}>
                 <div className="language-cell-inner">
                   <span className="language-icon-container" aria-hidden="true">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={`/icons/devicon/${lang.slug}.svg`}
                       alt=""
                       className={`lang-icon-img lang-icon-${lang.slug}`}
@@ -246,7 +246,7 @@ export const ToolboxSection: React.FC = () => {
                         <div key={tool.name} className="tool-stack-item">
                           {tool.slug && (
                             <span className="tool-icon-wrap" aria-hidden="true">
-                              <img
+                              <img loading="lazy" decoding="async"
                                 src={`/icons/devicon/${tool.slug}.svg`}
                                 alt=""
                                 className={`tool-icon-img tool-icon-${tool.slug}`}
@@ -274,7 +274,7 @@ export const ToolboxSection: React.FC = () => {
             <div key={tool.name} className="creative-tool-item" title={tool.name}>
               {tool.slug && (
                 <span className="creative-tool-icon-wrap" aria-hidden="true">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={`/icons/devicon/${tool.slug}.svg`}
                     alt={tool.name}
                     className={`creative-tool-img creative-tool-${tool.slug}`}

@@ -1,6 +1,23 @@
 ---
-import App from '../App';
+import '../styles/fonts.css';
 import '../styles/index.css';
+import Analytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
+
+import Boot from '../components/astro/Boot.astro';
+import { FilmGrain } from '../components/layout/FilmGrain';
+import { CursorFollower } from '../components/layout/CursorFollower';
+import { Header } from '../components/layout/Header';
+import { CreativeWorkbench } from '../components/sections/CreativeWorkbench';
+import { AboutSection } from '../components/sections/AboutSection';
+import { OriginSection } from '../components/sections/OriginSection';
+import { SelectedWorks } from '../components/sections/SelectedWorks';
+import { ToolboxSection } from '../components/sections/ToolboxSection';
+import { ContactSection } from '../components/sections/ContactSection';
+import { Footer } from '../components/layout/Footer';
+
+// Hydrate a little before a section scrolls in, so GSAP sets its start state off-screen.
+const nearView = { rootMargin: '600px' };
 ---
 
 <!doctype html>
@@ -13,18 +30,100 @@ import '../styles/index.css';
       name="description"
       content="Selected systems, real-time audio DSP, 3D worlds, and cinematography."
     />
-
-    <!-- Typography: Editorial Serif, Monospace, Hand-annotated Script -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Geist+Mono:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/images/landing_poster.webp" as="image" fetchpriority="high" />
   </head>
   <body>
-    <div id="root">
-      <App client:only="react" />
+    <Boot />
+
+    <!-- Static: zero JS -->
+    <FilmGrain />
+    <CursorFollower client:media="(hover: hover) and (pointer: fine)" />
+
+    <div id="home" class="landing-screen">
+      <div class="landing-bg-media" aria-hidden="true">
+        <video
+          class="landing-bg-video"
+          autoplay
+          loop
+          muted
+          playsinline
+          poster="/images/landing_poster.webp"
+          preload="auto"
+          disablepictureinpicture
+          {...{ disableremoteplayback: true }}
+        >
+          <source src="/video/landing_bg.webm" type="video/webm" />
+          <source src="/video/landing_bg.mp4" type="video/mp4" />
+        </video>
+        <div class="landing-bg-overlay"></div>
+      </div>
+
+      <Header />
+
+      <section id="top" class="container hero-section">
+        <div class="hero-stage">
+          <div class="hero-flank hero-flank-left" aria-hidden="true"></div>
+          <div class="letterbox-wrapper">
+            <CreativeWorkbench embedded client:idle />
+          </div>
+          <div class="hero-flank hero-flank-right" aria-hidden="true"></div>
+        </div>
+        <div class="hero-meta-row">
+          <span>DHAKA, BD</span>
+          <span id="archive-hero-date">08 29 26</span>
+          <span id="dhaka-time"></span>
+        </div>
+      </section>
     </div>
+
+    <main>
+      <AboutSection client:visible={nearView} />
+      <OriginSection client:visible={nearView} />
+      <SelectedWorks client:visible={nearView} />
+      <ToolboxSection client:visible={nearView} />
+      <ContactSection client:visible={nearView} />
+      <Footer client:visible={nearView} />
+    </main>
+
+    <Analytics />
+    <SpeedInsights />
+
+    <script>
+      // Dhaka clock
+      const clock = document.getElementById('dhaka-time');
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Dhaka',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+      });
+      const tick = () => clock && (clock.textContent = fmt.format(new Date()).toLowerCase());
+      tick();
+      setInterval(tick, 1000);
+
+      // Autoplay fallback for browsers that block muted autoplay until interaction
+      const video = document.querySelector<HTMLVideoElement>('.landing-bg-video');
+      video?.play().catch(() => {
+        const start = () => video.play();
+        for (const ev of ['click', 'touchstart', 'scroll']) addEventListener(ev, start, { once: true });
+      });
+
+      // No native ghost-image drag anywhere
+      addEventListener('dragstart', (e) => e.preventDefault());
+
+      // Scroll reveal: islands render server-side, so every target exists now
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.classList.add('is-revealed');
+            io.unobserve(e.target);
+          }
+        },
+        { rootMargin: '0px 0px -40px 0px', threshold: 0.12 },
+      );
+      document.querySelectorAll('.scroll-reveal').forEach((el) => io.observe(el));
+    </script>
   </body>
 </html>
