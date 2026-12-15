@@ -30,14 +30,15 @@ export const SelectedWorks: React.FC = () => (
             rel="noopener noreferrer"
             data-cursor="pointer"
           >
-            <span className="bento-lang">{t.lang}</span>
-            <span className="bento-name">
-              <span className="bento-roll">
-                <span>{t.name}</span>
-                <span aria-hidden="true">{t.name}</span>
+            <span className="bento-foot">
+              <span className="bento-name">
+                <span className="bento-roll">
+                  <span>{t.name}</span>
+                  <span aria-hidden="true">{t.name}</span>
+                </span>
               </span>
+              <span className="bento-blurb">{t.blurb}</span>
             </span>
-            <span className="bento-blurb">{t.blurb}</span>
             <span className="bento-arrow" aria-hidden="true">↗</span>
           </a>
         ))}

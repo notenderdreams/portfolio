@@ -59,9 +59,19 @@ export const projects: ProjectItem[] = [
     githubUrl: 'https://github.com/notenderdreams/rtqlate',
   },
   {
+    id: 'ov1',
+    size: 'lg',
+    num: '04',
+    title: 'OV1',
+    description: 'AI-first slide editor. Slides are HTML; annotate elements on the canvas and the AI applies your notes as edit ops through the Claude Code CLI, no API keys.',
+    tags: ['Rust', 'Tauri', 'React', 'MCP'],
+    category: 'Slide Editor',
+    githubUrl: 'https://github.com/notenderdreams/OV1',
+  },
+  {
     id: 'cinnabar',
     size: 'wide',
-    num: '04',
+    num: '05',
     title: 'Cinnabar',
     titleSegments: [
       { text: 'Cinna', hasSpaceAfter: false },
@@ -72,26 +82,14 @@ export const projects: ProjectItem[] = [
     category: 'PDF & Annotation Engine',
     githubUrl: 'https://github.com/notenderdreams/Cinnabar',
   },
-  {
-    id: 'ov1',
-    num: '05',
-    title: 'OV1',
-    description: 'AI-first slide editor. Slides are HTML; annotate elements on the canvas and the AI applies your notes as edit ops through the Claude Code CLI, no API keys.',
-    tags: ['Rust', 'Tauri', 'React', 'MCP'],
-    category: 'Slide Editor',
-    githubUrl: 'https://github.com/notenderdreams/OV1',
-  },
 ];
 
 const gh = (repo: string) => `https://github.com/notenderdreams/${repo}`;
 
 // Fill tiles under the selected works, in this order
 export const moreProjects: SmallProject[] = [
-  { name: 'Qwerkeys', blurb: 'Turns keystrokes into MIDI notes in real time through a virtual port any DAW can read.', lang: 'Rust', url: gh('Qwerkeys') },
   { name: 'sit', blurb: 'Structured interactive git: pick files, pick a commit type, write the message.', lang: 'Rust', url: gh('sit') },
   { name: 'spade', blurb: 'Save and run reusable command shortcuts with templated arguments.', lang: 'Go', url: gh('spade') },
-  { name: 'xorb', blurb: 'Bundles a project tree into one Markdown blob for LLMs.', lang: 'Rust', url: gh('xorb') },
-  { name: 'Hermitcrab', blurb: 'Add AI to an app through the coding agent the user already has installed.', lang: 'Rust', url: gh('hermitcrab') },
-  { name: 'vssd1306', blurb: 'Virtual SSD1306 OLED driver with a wgpu window to simulate the panel.', lang: 'Rust', url: gh('vssd1306') },
+  { name: 'Qwerkeys', blurb: 'Turns keystrokes into MIDI notes in real time through a virtual port any DAW can read.', lang: 'Rust', url: gh('Qwerkeys') },
   { name: 'dryve', blurb: 'Pull and sync public Google Drive folders from the terminal.', lang: 'Rust', url: gh('dryve') },
 ];

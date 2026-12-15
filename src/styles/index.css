@@ -1076,7 +1076,7 @@ a:hover {
 .bento {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: minmax(9.5rem, auto);
+  grid-auto-rows: minmax(11.5rem, auto);
   grid-auto-flow: dense;
   gap: 1px;
   background: var(--works-line);
@@ -1092,13 +1092,15 @@ a:hover {
   grid-column: span 2;
 }
 
+/* A tile is just its foot (name, blurb) pinned to the bottom edge, so tiles in a row line up
+   at the bottom whatever the blurb length. */
 .bento-cell {
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  padding: 1.15rem 1.2rem;
+  gap: 1.4rem;
+  padding: 1.2rem 1.3rem 1.3rem;
   background: var(--bg);
   color: inherit;
   text-decoration: none;
@@ -1116,24 +1118,25 @@ a:hover {
   pointer-events: none;
 }
 
-.bento-lang {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--dim);
-  transition: color 0.5s ease;
+.bento-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
 }
 
 .bento-name {
-  margin-top: auto;
   font-family: var(--font-serif);
-  font-size: 1.45rem;
-  line-height: 1.1;
+  font-size: 1.6rem;
+  line-height: 1.05;
 }
 
 .bento-lg .bento-name {
-  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  font-size: clamp(2.3rem, 3.8vw, 3.3rem);
+}
+
+.bento-wide .bento-name {
+  font-size: clamp(1.8rem, 2.6vw, 2.2rem);
 }
 
 /* Rolling name: light copy rolls out the top, dark copy rolls in from below */
@@ -1159,11 +1162,17 @@ a:hover {
 }
 
 .bento-blurb {
-  font-size: 0.72rem;
-  line-height: 1.55;
+  font-size: 0.74rem;
+  line-height: 1.6;
   color: var(--muted);
-  max-width: 34ch;
+  max-width: 36ch;
   transition: color 0.5s ease 0.05s;
+}
+
+.bento-lg .bento-blurb,
+.bento-wide .bento-blurb {
+  font-size: 0.78rem;
+  max-width: 46ch;
 }
 
 .bento-arrow {
@@ -1189,9 +1198,6 @@ a:hover {
   .bento-cell:hover .bento-roll > span + span {
     transform: translate3d(0, 0, 0);
   }
-  .bento-cell:hover .bento-lang {
-    color: #4a4d56;
-  }
   .bento-cell:hover .bento-blurb {
     color: #2b2d35;
   }
@@ -1216,6 +1222,9 @@ a:hover {
 @media (max-width: 600px) {
   .bento-lg {
     grid-row: span 1;
+  }
+  .bento-lg .bento-name {
+    font-size: 2.2rem;
   }
 }
 
