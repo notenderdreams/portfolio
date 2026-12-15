@@ -37,7 +37,7 @@ export const LandingClip: React.FC<LandingClipProps> = ({ embedded = false }) =>
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             disablePictureInPicture
           >
             <source src="/video/clip-preview.webm" type="video/webm" />

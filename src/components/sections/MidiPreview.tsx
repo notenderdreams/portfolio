@@ -128,7 +128,7 @@ export const MidiPreview: React.FC<MidiPreviewProps> = ({ embedded = false }) =>
 
         <audio
           ref={audioRef}
-          preload="auto"
+          preload="metadata"
           onEnded={handleEnded}
         >
           <source src="/audio/gatekeeper_main.opus" type="audio/ogg; codecs=opus" />

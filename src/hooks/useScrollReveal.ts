@@ -32,8 +32,11 @@ export function useScrollReveal(selector = '.scroll-reveal') {
 
     observeNewElements();
 
-    const mutationObserver = new MutationObserver(() => {
-      observeNewElements();
+    let frame = 0;
+    const mutationObserver = new MutationObserver((records) => {
+      if (!records.some((r) => r.addedNodes.length)) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(observeNewElements);
     });
 
     mutationObserver.observe(document.body, {
@@ -42,6 +45,7 @@ export function useScrollReveal(selector = '.scroll-reveal') {
     });
 
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       mutationObserver.disconnect();
     };

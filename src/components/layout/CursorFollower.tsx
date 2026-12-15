@@ -31,7 +31,10 @@ export const CursorFollower: React.FC = () => {
       cursorX += (targetX - cursorX) * 0.55;
       cursorY += (targetY - cursorY) * 0.55;
       follower.style.transform = `translate3d(${cursorX.toFixed(1)}px, ${cursorY.toFixed(1)}px, 0) translate(-50%, -50%)`;
-      animationFrame = window.requestAnimationFrame(animateCursor);
+      animationFrame =
+        Math.abs(targetX - cursorX) + Math.abs(targetY - cursorY) < 0.1
+          ? 0
+          : window.requestAnimationFrame(animateCursor);
     };
 
     const updateCursorAction = (target: EventTarget | null) => {
@@ -83,6 +86,7 @@ export const CursorFollower: React.FC = () => {
     const handlePointerMove = (event: PointerEvent) => {
       targetX = event.clientX;
       targetY = event.clientY;
+      if (!animationFrame) animationFrame = window.requestAnimationFrame(animateCursor);
 
       if (event.pointerType === 'mouse' && event.buttons === 0 && isMouseDown) {
         isMouseDown = false;
@@ -120,7 +124,6 @@ export const CursorFollower: React.FC = () => {
       document.body.classList.remove('has-cursor-label');
     };
 
-    animationFrame = window.requestAnimationFrame(animateCursor);
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
     window.addEventListener('pointerup', handlePointerUp, { passive: true });
