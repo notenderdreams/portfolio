@@ -8,7 +8,7 @@ import Boot from '../../components/astro/Boot.astro';
 import { FilmGrain } from '../../components/layout/FilmGrain';
 import { CursorFollower } from '../../components/layout/CursorFollower';
 import { Header } from '../../components/layout/Header';
-import { AboutSection } from '../../components/sections/AboutSection';
+import ProfileMan from '../../components/astro/ProfileMan.astro';
 import ProfileAscii from '../../components/astro/ProfileAscii.astro';
 import OriginTimeline from '../../components/astro/OriginTimeline.astro';
 import BentoArt from '../../components/astro/BentoArt.astro';
@@ -59,7 +59,7 @@ const nearView = { rootMargin: '600px' };
 
     <main>
       <div class="about-ascii-wrap">
-        <AboutSection client:visible={nearView} />
+        <ProfileMan />
         <ProfileAscii />
       </div>
       <OriginTimeline />
@@ -94,8 +94,7 @@ const nearView = { rootMargin: '600px' };
       #home #dhaka-time { color: #b9b6c4; }
 
       .about-ascii-wrap { position: relative; }
-      /* ?still: GSAP entrances in the toolbox are skipped so a single frame shows everything */
-      .is-still #toolbox * { opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; }
+      .is-still #about *, .is-still #toolbox * { opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; }
 
       /* Drawer inventory in two columns: languages + creative suite on the left, the core
          dependencies table (unchanged) on the right. */

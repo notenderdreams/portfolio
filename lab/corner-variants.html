@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>portrait corner variants</title>
+<!-- served by `bun lab/serve.ts` → http://localhost:8100/lab/corner-variants.html -->
+<style>
+@import '../node_modules/@fontsource/jetbrains-mono/400.css';
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #050507; color: #d9d6e2; }
+body { font: 400 12px/1.6 'JetBrains Mono', monospace; padding: 2rem clamp(1rem, 4vw, 3rem) 6rem; }
+h1 { font: 400 0.7rem 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #787c88; margin-bottom: 3rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr)); gap: 7rem 3rem; max-width: 96rem; margin: 0 auto; }
+.card { position: relative; width: 17rem; margin: 6rem 0 0 5rem; }
+.card img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; outline: 1px solid rgba(255, 255, 255, 0.14); outline-offset: 6px; }
+.card canvas { position: absolute; z-index: 3; pointer-events: none; }
+.tag { position: absolute; left: -5rem; bottom: -2.4rem; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: #787c88; white-space: nowrap; }
+.tag b { color: #f4f1ff; font-weight: 400; margin-right: 0.8rem; }
+</style>
+</head>
+<body>
+<h1>portrait corner — sigil frame variants</h1>
+<div class="grid" id="grid"></div>
+<script src="sigil-core.js"></script>
+<script>
+const G = Sigil.geo, TAU = Math.PI * 2, PI = Math.PI;
+const IMG_W = 272; // 17rem
+
+// Each composition draws around its corner point (cx, cy) inside a W×H canvas.
+// `at` says which corner of the portrait it sits on; the canvas is positioned so (cx, cy) lands on it.
+// small helpers: a run of short ticks along an edge, and a thorn bunch
+const ticks = (g, x, y, dx, dy, n, len, nx, ny, w = 0.9) => { for (let i = 0; i < n; i++) { const L = len * (i % 4 === 0 ? 1.7 : i % 2 ? 0.8 : 1.15); G.needle(g, x + dx * i, y + dy * i, x + dx * i + nx * L, y + dy * i + ny * L, w, 0.5); } };
+const thorns = (g, x, y, a0, n, len, spread, w) => { for (let i = 0; i < n; i++) G.vine(g, x, y, a0 - (i / (n - 1)) * spread, len * (0.7 + ((i * 7) % 5) * 0.12), w * (0.8 + (i % 3) * 0.15), i % 2 ? 1 : -1); };
+
+const V = [
+  { n: 'spines, triple scythe, thorn vines, ticks', w: 520, h: 480, cx: .68, cy: .4, at: 'tr', f(g, W, H, cx, cy) {
+      const k = 1.7;
+      G.needle(g, cx - W * .66, cy, cx + W * .28, cy, 2.6, .72, .3); G.needle(g, cx, cy - H * .36, cx, cy + H * .62, 2.6, .38, .3);
+      G.needle(g, cx - W * .46, cy - 16, cx - W * .02, cy - 16, 1.2, .5); G.needle(g, cx + 16, cy + H * .1, cx + 16, cy + H * .54, 1.2, .4);
+      G.needle(g, cx - W * .3, cy - 28, cx - 40, cy - 28, .7, .5); G.needle(g, cx + 28, cy + H * .2, cx + 28, cy + H * .46, .7, .5);
+      ticks(g, cx - 60, cy, -22, 0, 12, 7, 0, 1); ticks(g, cx, cy + 60, 0, 22, 12, 7, 1, 0);
+      G.crescent(g, cx, cy, 44 * k, -PI * .5, 0, 3.6); G.crescent(g, cx, cy, 74 * k, -PI * .5, PI * .02, 2.4); G.crescent(g, cx, cy, 108 * k, -PI * .46, -PI * .04, 1.6); G.crescent(g, cx, cy, 134 * k, -PI * .42, -PI * .1, 1);
+      G.crescent(g, cx - 14, cy + 14, 24 * k, PI * .95, PI * 1.7, 2); G.crescent(g, cx + 22, cy - 22, 52, PI * 1.05, PI * 1.6, 1.4, -1);
+      thorns(g, cx, cy, -PI * .02, 7, 120 * k, PI * .66, 2.4);
+      G.vine(g, cx - 80, cy - 6, -PI * .75, 70, 1.4, 1); G.vine(g, cx + 6, cy + 90, PI * .15, 70, 1.4, -1);
+      G.star(g, cx, cy, 15, 30, 2.6); G.star(g, cx + 96, cy - 88, 9, 18, 1.9); G.star(g, cx - 130, cy - 44, 6, 12, 1.5); G.star(g, cx + 40, cy - 150, 5, 10, 1.3); G.star(g, cx + 130, cy + 40, 4, 8, 1.2); } },
+
+  { n: 'bracket with ruler ticks, small scythes, a cross flare', w: 440, h: 420, cx: .72, cy: .34, at: 'tr', f(g, W, H, cx, cy) {
+      G.needle(g, cx - W * .72, cy, cx + W * .22, cy, 2.4, .8); G.needle(g, cx, cy - H * .26, cx, cy + H * .86, 2.4, .3);
+      G.needle(g, cx - W * .4, cy - 14, cx - 8, cy - 14, 1.1, .6); G.needle(g, cx + 14, cy + 8, cx + 14, cy + H * .5, 1.1, .5);
+      G.needle(g, cx - W * .22, cy - 26, cx - 14, cy - 26, .7, .5); G.needle(g, cx + 26, cy + 24, cx + 26, cy + H * .32, .7, .5);
+      ticks(g, cx - 30, cy, -18, 0, 16, 6, 0, 1); ticks(g, cx, cy + 36, 0, 18, 16, 6, 1, 0);
+      G.crescent(g, cx, cy, 30, -PI * .5, 0, 2.4); G.crescent(g, cx, cy, 52, -PI * .5, 0, 1.4);
+      G.crescent(g, cx - W * .56, cy, 18, PI * .5, PI * 1.5, 1.6); G.crescent(g, cx, cy + H * .7, 18, 0, PI, 1.6);
+      G.star(g, cx, cy, 13, 34, 2.2); G.star(g, cx, cy, 34, 13, 2.2); G.star(g, cx - W * .34, cy - 14, 4, 8, 1.1); G.star(g, cx + 14, cy + H * .36, 4, 8, 1.1);
+      G.vine(g, cx, cy, -PI * .25, 70, 1.6, 1); G.vine(g, cx, cy, -PI * .4, 52, 1.2, -1); } },
+
+  { n: 'cross: double spine, crossbar, thorn knot, scythes', w: 500, h: 500, cx: .66, cy: .5, at: 'tr', f(g, W, H, cx, cy) {
+      G.cross(g, cx + 14, cy + 76, 140);
+      G.needle(g, cx - W * .6, cy, cx + 20, cy, 1.8, .88); G.needle(g, cx, cy - 20, cx, cy + H * .5, 1.8, .2);
+      ticks(g, cx - 40, cy, -20, 0, 14, 6, 0, 1); G.crescent(g, cx, cy, 34, -PI * .5, 0, 2.2); G.crescent(g, cx, cy, 58, -PI * .5, 0, 1.4);
+      thorns(g, cx, cy, -PI * .05, 5, 90, PI * .5, 1.8); G.star(g, cx + 80, cy - 90, 7, 14, 1.5); G.star(g, cx - 100, cy - 36, 5, 10, 1.2); } },
+
+  { n: 'crown: 14 thorns, fine hairlines, tip stars', w: 520, h: 480, cx: .7, cy: .42, at: 'tr', f(g, W, H, cx, cy) {
+      for (let i = 0; i < 14; i++) { const a = -PI * (.02 + i * .068); const L = 80 + ((i * 5) % 6) * 26; G.vine(g, cx, cy, a, L, 2.4 - (i % 3) * .5, i % 2 ? 1 : -1); }
+      for (let i = 0; i < 6; i++) { const a = -PI * (.06 + i * .15); G.vine(g, cx + Math.cos(a) * 10, cy + Math.sin(a) * 10, a, 48, 1.1, i % 2 ? -1 : 1, { thorns: false }); }
+      G.needle(g, cx - W * .56, cy, cx + 30, cy, 2, .86); G.needle(g, cx, cy - 30, cx, cy + H * .52, 2, .2);
+      G.needle(g, cx - W * .36, cy - 14, cx - 20, cy - 14, .9, .5); G.needle(g, cx + 14, cy + 20, cx + 14, cy + H * .36, .9, .5);
+      ticks(g, cx - 56, cy, -20, 0, 13, 6, 0, 1); ticks(g, cx, cy + 56, 0, 20, 13, 6, 1, 0);
+      G.crescent(g, cx, cy, 28, -PI * .5, 0, 2); G.star(g, cx, cy, 17, 32, 2.5); G.star(g, cx + 130, cy - 50, 6, 11, 1.4); G.star(g, cx + 70, cy - 140, 6, 11, 1.4); G.star(g, cx - 40, cy - 150, 5, 9, 1.2); } },
+
+  { n: 'chain: beads on both edges, joined by small scythes and vines', w: 460, h: 440, cx: .7, cy: .34, at: 'tr', f(g, W, H, cx, cy) {
+      G.needle(g, cx - 320, cy, cx + 22, cy, 1.5, .92); G.needle(g, cx, cy - 22, cx, cy + 350, 1.5, .08);
+      G.needle(g, cx - 280, cy - 12, cx - 20, cy - 12, .7, .5); G.needle(g, cx + 12, cy + 20, cx + 12, cy + 300, .7, .5);
+      for (let i = 0; i < 7; i++) { const x = cx - 40 - i * 44; G.star(g, x, cy, 4 + (i % 2) * 3, 9 + (i % 2) * 7, 1.3); if (i < 6) G.crescent(g, x - 22, cy, 9, 0, PI, 1.1); if (i % 2 === 0) G.vine(g, x, cy, -PI * .5 + (i % 4 ? .5 : -.5), 38, 1.1, 1); }
+      for (let i = 0; i < 7; i++) { const y = cy + 44 + i * 44; G.star(g, cx, y, 4 + (i % 2) * 3, 9 + (i % 2) * 7, 1.3); if (i < 6) G.crescent(g, cx, y + 22, 9, -PI * .5, PI * .5, 1.1); if (i % 2 === 0) G.vine(g, cx, y, (i % 4 ? .3 : -.3), 38, 1.1, 1); }
+      G.crescent(g, cx, cy, 38, -PI * .5, 0, 2.4); G.crescent(g, cx, cy, 62, -PI * .5, 0, 1.4);
+      G.star(g, cx, cy, 15, 30, 2.4); thorns(g, cx, cy, -PI * .1, 4, 80, PI * .45, 1.6); } },
+
+  { n: 'sigil: the hero sigil plus edge spines and thorn tracery', cell: [2, 4], w: 520, h: 500, cx: .62, cy: .44, at: 'tr', f(g, W, H, cx, cy) {
+      G.sigil(g, cx + 24, cy + 24, 160, 1);
+      G.needle(g, cx - W * .6, cy, cx + 20, cy, 2, .86); G.needle(g, cx, cy - 30, cx, cy + H * .54, 2, .2);
+      G.needle(g, cx - W * .36, cy - 14, cx - 20, cy - 14, .9, .5); G.needle(g, cx + 14, cy + 30, cx + 14, cy + H * .4, .9, .5);
+      ticks(g, cx - 44, cy, -20, 0, 13, 6, 0, 1); ticks(g, cx, cy + 44, 0, 20, 13, 6, 1, 0);
+      G.crescent(g, cx, cy, 30, -PI * .5, 0, 2.2); thorns(g, cx, cy, -PI * .05, 5, 90, PI * .5, 1.8); } },
+  // ───── second round: finer braille cell (3×6) and more going on ─────
+  { n: 'thorn tracery — two levels of vines, spines, ticks', cell: [3, 6], w: 560, h: 520, cx: .68, cy: .4, at: 'tr', f(g, W, H, cx, cy) {
+      G.needle(g, cx - W * .64, cy, cx + W * .24, cy, 2.4, .74, .3); G.needle(g, cx, cy - H * .36, cx, cy + H * .6, 2.4, .38, .3);
+      G.needle(g, cx - W * .44, cy - 14, cx - 24, cy - 14, 1, .5); G.needle(g, cx + 14, cy + 30, cx + 14, cy + H * .5, 1, .5);
+      ticks(g, cx - 50, cy, -16, 0, 22, 6, 0, 1, .7); ticks(g, cx, cy + 50, 0, 16, 22, 6, 1, 0, .7);
+      for (let i = 0; i < 11; i++) { const a = -PI * (.02 + i * .09); G.vine(g, cx, cy, a, 110 + ((i * 7) % 5) * 30, 2.2 - (i % 3) * .4, i % 2 ? 1 : -1); }
+      for (let i = 0; i < 6; i++) { const a = -PI * (.08 + i * .16); G.vine(g, cx + Math.cos(a) * 60, cy + Math.sin(a) * 60, a + (i % 2 ? .5 : -.5), 60, 1.1, i % 2 ? -1 : 1); }
+      G.crescent(g, cx, cy, 40, -PI * .5, 0, 3); G.crescent(g, cx, cy, 66, -PI * .5, 0, 1.8); G.crescent(g, cx, cy, 92, -PI * .48, -PI * .02, 1.2);
+      G.star(g, cx, cy, 16, 32, 2.4); G.star(g, cx + 112, cy - 96, 7, 14, 1.5); G.star(g, cx - 90, cy - 50, 5, 10, 1.2); G.star(g, cx + 44, cy - 160, 5, 10, 1.2); } },
+
+  { n: 'double crown — thorns on opposite corners', cell: [3, 6], w: 500, h: 480, cx: .7, cy: .42, at: 'tr+bl', f(g, W, H, cx, cy) {
+      for (let i = 0; i < 12; i++) { const a = -PI * (.03 + i * .078); G.vine(g, cx, cy, a, 80 + ((i * 5) % 6) * 24, 2.2 - (i % 3) * .45, i % 2 ? 1 : -1); }
+      G.needle(g, cx - W * .5, cy, cx + 26, cy, 2, .86); G.needle(g, cx, cy - 26, cx, cy + H * .48, 2, .2); ticks(g, cx - 50, cy, -18, 0, 14, 6, 0, 1, .7); ticks(g, cx, cy + 50, 0, 18, 14, 6, 1, 0, .7);
+      G.crescent(g, cx, cy, 34, -PI * .5, 0, 2.4); G.crescent(g, cx, cy, 58, -PI * .5, 0, 1.4); G.star(g, cx, cy, 15, 30, 2.4); G.star(g, cx + 110, cy - 60, 5, 10, 1.2); } },
+
+  { n: 'barbed frame — long spines with barbs, flare corner', cell: [3, 6], w: 560, h: 520, cx: .7, cy: .36, at: 'tr', f(g, W, H, cx, cy) {
+      G.needle(g, cx - W * .68, cy, cx + W * .22, cy, 2.4, .84); G.needle(g, cx, cy - H * .3, cx, cy + H * .84, 2.4, .26);
+      for (let i = 1; i < 17; i++) { const x = cx - i * 26; G.needle(g, x, cy, x - 8, cy - (i % 2 ? 14 : 24), .9, .3); if (i % 3 === 0) G.needle(g, x, cy, x - 6, cy + 16, .8, .3); }
+      for (let i = 1; i < 17; i++) { const y = cy + i * 26; G.needle(g, cx, y, cx + (i % 2 ? 14 : 24), y + 8, .9, .3); if (i % 3 === 0) G.needle(g, cx, y, cx - 16, y + 6, .8, .3); }
+      G.needle(g, cx - W * .4, cy - 12, cx - 18, cy - 12, .7, .5); G.needle(g, cx + 12, cy + 24, cx + 12, cy + H * .56, .7, .5);
+      G.crescent(g, cx, cy, 34, -PI * .5, 0, 2.4); G.crescent(g, cx, cy, 56, -PI * .5, 0, 1.4);
+      G.star(g, cx, cy, 14, 40, 2.2); G.star(g, cx, cy, 40, 14, 2.2); G.vine(g, cx, cy, -PI * .25, 84, 1.8, 1); G.vine(g, cx, cy, -PI * .4, 60, 1.4, -1);
+      G.vine(g, cx - W * .64, cy, PI * 1.02, 50, 1.4, 1); G.vine(g, cx, cy + H * .8, PI * .5, 50, 1.4, -1); } },
+
+  { n: 'scythe fan — seven arcs sweeping the corner', cell: [3, 6], w: 540, h: 520, cx: .66, cy: .42, at: 'tr', f(g, W, H, cx, cy) {
+      for (let i = 1; i <= 7; i++) G.crescent(g, cx, cy, 28 * i, -PI * (.5 - i * .004), -PI * (.02 + i * .012), 3.4 - i * .35);
+      for (let i = 0; i < 6; i++) { const a = -PI * (.08 + i * .16); G.needle(g, cx + Math.cos(a) * 28, cy + Math.sin(a) * 28, cx + Math.cos(a) * (190 + (i % 2) * 24), cy + Math.sin(a) * (190 + (i % 2) * 24), 1.1, .45); }
+      G.needle(g, cx - W * .56, cy, cx + 24, cy, 2, .86); G.needle(g, cx, cy - 24, cx, cy + H * .5, 2, .2);
+      ticks(g, cx - 40, cy, -16, 0, 18, 6, 0, 1, .7); thorns(g, cx, cy, -PI * .04, 5, 100, PI * .46, 1.8);
+      G.star(g, cx, cy, 12, 24, 2); G.star(g, cx + 140, cy - 130, 7, 14, 1.5); G.star(g, cx + 60, cy - 188, 5, 10, 1.2); } },
+
+  { n: 'lattice — crossing hairlines, spines, stars at the nodes', cell: [3, 6], w: 500, h: 480, cx: .7, cy: .4, at: 'tr', f(g, W, H, cx, cy) {
+      for (let i = 1; i <= 7; i++) { G.needle(g, cx - 30 - i * 24, cy, cx + 24, cy - 54 - i * 24, .8, .5); G.needle(g, cx + 24, cy + 30 + i * 24, cx + 78 + i * 24, cy, .8, .5); }
+      G.needle(g, cx - W * .6, cy, cx + W * .24, cy, 2.2, .76); G.needle(g, cx, cy - H * .34, cx, cy + H * .6, 2.2, .38);
+      ticks(g, cx - 50, cy, -18, 0, 16, 6, 0, 1, .7); ticks(g, cx, cy + 50, 0, 18, 16, 6, 1, 0, .7);
+      G.crescent(g, cx, cy, 40, -PI * .5, 0, 2.6); G.crescent(g, cx, cy, 66, -PI * .5, 0, 1.6);
+      for (const [dx, dy, r] of [[-60, -60, 5], [-100, -100, 4], [60, 60, 5], [100, 100, 4], [-60, 60, 4], [60, -60, 4]]) G.star(g, cx + dx, cy + dy, r, r * 2, 1.2);
+      G.star(g, cx, cy, 15, 30, 2.4); thorns(g, cx, cy, -PI * .06, 4, 80, PI * .4, 1.6); } },
+
+  { n: 'wings — fanned feather-needles each side of the corner', cell: [3, 6], w: 540, h: 500, cx: .66, cy: .42, at: 'tr', f(g, W, H, cx, cy) {
+      for (let i = 0; i < 9; i++) { const a = -PI * (.02 + i * .056); G.needle(g, cx, cy, cx + Math.cos(a) * (170 - i * 8), cy + Math.sin(a) * (170 - i * 8), 1.8 - i * .1, .4, .3); }
+      for (let i = 0; i < 9; i++) { const a = -PI * (.54 + i * .056); G.needle(g, cx, cy, cx + Math.cos(a) * (170 - i * 8), cy + Math.sin(a) * (170 - i * 8), 1.8 - i * .1, .4, .3); }
+      for (let i = 0; i < 6; i++) { const a = -PI * (.1 + i * .1); G.vine(g, cx + Math.cos(a) * 80, cy + Math.sin(a) * 80, a, 46, 1.1, i % 2 ? 1 : -1); }
+      G.needle(g, cx - W * .56, cy, cx + 24, cy, 2, .86); G.needle(g, cx, cy - 24, cx, cy + H * .52, 2, .2);
+      ticks(g, cx - 40, cy, -16, 0, 18, 6, 0, 1, .7); ticks(g, cx, cy + 40, 0, 16, 18, 6, 1, 0, .7);
+      G.crescent(g, cx, cy, 36, -PI * .5, 0, 2.4); G.star(g, cx, cy, 14, 28, 2.2); G.star(g, cx + 150, cy - 150, 6, 12, 1.4); } },
+
+  { n: 'vine wrap — vines grow along the edges themselves', cell: [3, 6], w: 580, h: 540, cx: .7, cy: .34, at: 'tr', f(g, W, H, cx, cy) {
+      G.vine(g, cx + 30, cy, PI * 1.0, 330, 2.6, -1); G.vine(g, cx, cy - 30, PI * .5, 360, 2.6, 1);
+      G.vine(g, cx + 22, cy - 16, PI * 1.02, 250, 1.6, 1); G.vine(g, cx + 16, cy - 22, PI * .48, 260, 1.6, -1);
+      G.needle(g, cx - W * .62, cy, cx + 24, cy, 1.4, .88); G.needle(g, cx, cy - 24, cx, cy + H * .62, 1.4, .12);
+      ticks(g, cx - 40, cy, -16, 0, 20, 5, 0, 1, .7); ticks(g, cx, cy + 40, 0, 16, 20, 5, 1, 0, .7);
+      thorns(g, cx, cy, -PI * .04, 6, 100, PI * .5, 1.8); G.crescent(g, cx, cy, 36, -PI * .5, 0, 2.4); G.crescent(g, cx, cy, 60, -PI * .5, 0, 1.4);
+      G.star(g, cx, cy, 15, 30, 2.4); G.star(g, cx + 100, cy - 90, 6, 12, 1.4); } },
+
+  { n: 'full ornament — everything, finest cell', cell: [3, 6], w: 600, h: 560, cx: .66, cy: .42, at: 'tr', f(g, W, H, cx, cy) {
+      for (let i = 1; i <= 5; i++) G.crescent(g, cx, cy, 30 * i + 14, -PI * .5, -PI * (.02 + i * .01), 3.2 - i * .5);
+      G.needle(g, cx - W * .62, cy, cx + W * .26, cy, 2.6, .74, .3); G.needle(g, cx, cy - H * .36, cx, cy + H * .6, 2.6, .38, .3);
+      G.needle(g, cx - W * .44, cy - 16, cx - 24, cy - 16, 1.1, .5); G.needle(g, cx + 16, cy + 30, cx + 16, cy + H * .5, 1.1, .5);
+      for (let i = 1; i < 14; i++) { const x = cx - i * 28; G.needle(g, x, cy, x - 7, cy - (i % 2 ? 12 : 20), .8, .3); }
+      ticks(g, cx - 50, cy, -16, 0, 22, 6, 0, 1, .7); ticks(g, cx, cy + 50, 0, 16, 22, 6, 1, 0, .7);
+      for (let i = 0; i < 12; i++) { const a = -PI * (.02 + i * .083); G.vine(g, cx, cy, a, 110 + ((i * 7) % 5) * 28, 2.2 - (i % 3) * .4, i % 2 ? 1 : -1); }
+      for (let i = 0; i < 6; i++) { const a = -PI * (.08 + i * .16); G.vine(g, cx + Math.cos(a) * 64, cy + Math.sin(a) * 64, a, 56, 1.1, i % 2 ? -1 : 1, { thorns: false }); }
+      G.star(g, cx, cy, 16, 34, 2.6); G.star(g, cx, cy, 34, 16, 2.6); G.star(g, cx + 120, cy - 100, 7, 14, 1.5); G.star(g, cx - 96, cy - 54, 5, 10, 1.2); G.star(g, cx + 50, cy - 170, 5, 10, 1.2); G.star(g, cx + 160, cy + 20, 4, 8, 1.1); } },
+];
+
+const grid = document.getElementById('grid');
+V.forEach((v, i) => {
+  const L = String.fromCharCode(65 + i);
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `<img src="../public/images/nahian.webp" alt=""><div class="tag"><b>${L}</b>${v.n}</div>`;
+  const place = (corner) => {
+    const c = document.createElement('canvas'); c.id = `c${i}${corner}`; c.width = v.w; c.height = v.h;
+    c.style.width = v.w + 'px'; c.style.height = v.h + 'px';
+    const cx = v.cx * v.w, cy = v.cy * v.h, ih = IMG_W * 4 / 3;
+    if (corner === 'tr') { c.style.left = IMG_W - cx + 'px'; c.style.top = -cy + 'px'; }
+    else { c.style.transform = 'scale(-1,-1)'; c.style.left = -(v.w - cx) + 'px'; c.style.top = ih - (v.h - cy) + 'px'; }
+    card.appendChild(c); return c;
+  };
+  v.at.split('+').forEach((k) => place(k === 'bl' ? 'bl' : 'tr'));
+  grid.appendChild(card);
+});
+
+document.fonts.ready.then(() => V.forEach((v, i) => v.at.split('+').forEach((k) => {
+  const corner = k === 'bl' ? 'bl' : 'tr';
+  Sigil.compose['cv' + i + corner] = (g, W, H) => { Sigil.seed(11 + i); v.f(g, W, H, v.cx * W, v.cy * H); return [v.cx * W, v.cy * H]; };
+  Sigil.run({ canvas: `#c${i}${corner}`, mode: 'braille', compose: 'cv' + i + corner, intro: 'radial', cell: () => v.cell || [4, 8], lens: 'none', base: .95, flicker: 0, maxDpr: 2, reveal: () => 1 });
+})));
+</script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>profile variants</title>
+<!-- served by `bun lab/serve.ts` → http://localhost:8100/lab/profile-variants.html -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..500;1,6..72,200..500&family=Fraunces:ital,opsz,wght@0,9..144,200..500;1,9..144,200..500&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=DM+Serif+Display:ital@0;1&family=Syne:wght@500..800&family=Space+Grotesk:wght@300..500&family=IBM+Plex+Mono:wght@300;400&family=Caveat:wght@400..600&display=swap">
+<style>
+@import '../node_modules/@fontsource/jetbrains-mono/400.css';
+@import '../node_modules/@fontsource/geist-mono/400.css';
+@import '../node_modules/@fontsource/cinzel/400.css';
+@import '../node_modules/@fontsource/instrument-serif/400.css';
+@import '../node_modules/@fontsource/instrument-serif/400-italic.css';
+@import '../node_modules/@fontsource/cormorant-garamond/300.css';
+@import '../node_modules/@fontsource/cormorant-garamond/400.css';
+@import '../node_modules/@fontsource/cormorant-garamond/400-italic.css';
+@import '../node_modules/@fontsource/plus-jakarta-sans/300.css';
+@import '../node_modules/@fontsource/plus-jakarta-sans/400.css';
+
+/* the site palette and nothing else: ink on #050507, greys, hairlines. The portrait keeps its own colour. */
+:root { --bg: #050507; --ink: #f4f1ff; --soft: #d9d6e2; --dim: #787c88; --line: rgba(255, 255, 255, 0.14); --mono: 'JetBrains Mono', monospace; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--soft); scroll-behavior: smooth; }
+body { font: 400 14px/1.6 var(--mono); }
+img { display: block; max-width: 100%; }
+dl, dt, dd { margin: 0; }
+
+/* chrome of the sheet itself */
+.bar { position: sticky; top: 0; z-index: 50; display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; padding: 0.7rem clamp(1rem, 4vw, 3rem); background: linear-gradient(var(--bg) 70%, transparent); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--dim); }
+.bar a { color: var(--dim); text-decoration: none; padding: 0.2rem 0.55rem; border: 1px solid var(--line); }
+.bar a:hover { color: var(--ink); border-color: var(--ink); }
+.v { position: relative; border-top: 1px solid var(--line); padding: 4.5rem clamp(1.2rem, 6vw, 5rem) 6rem; min-height: 100vh; overflow: hidden; }
+.tag { position: absolute; top: 1.2rem; left: clamp(1.2rem, 6vw, 5rem); right: clamp(1.2rem, 6vw, 5rem); display: flex; justify-content: space-between; gap: 1rem; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.tag b { color: var(--ink); font-weight: 400; }
+.wrap { max-width: 76rem; margin: 0 auto; }
+.k { font: 400 0.66rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+
+/* ───── A · Newsreader / JetBrains Mono — giant name, portrait tucked in, facts in a row ───── */
+.A h2 { font: 300 clamp(3.6rem, 9.5vw, 9rem)/0.92 'Newsreader', serif; letter-spacing: -0.035em; color: var(--ink); }
+.A .top { display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: end; }
+.A figure { width: clamp(11rem, 16vw, 15rem); }
+.A figure img { aspect-ratio: 3/4; object-fit: cover; }
+.A .facts { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 1.5rem; margin-top: 3.5rem; padding: 1.4rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.A .facts dd { margin-top: 0.35rem; color: var(--ink); font-size: 0.85rem; }
+.A .role { margin-top: 1.8rem; }
+.A p { margin: 3.5rem 0 0 auto; max-width: 42rem; font: 300 clamp(1.4rem, 2.1vw, 1.9rem)/1.4 'Newsreader', serif; color: var(--soft); }
+
+/* ───── B · Cinzel / Plus Jakarta Sans — the portrait takes half the page and fades into it ───── */
+.B { padding: 0; }
+.B .grid { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
+.B figure { position: relative; }
+.B figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent); mask-image: linear-gradient(90deg, #000 55%, transparent); }
+.B .col { align-self: center; padding: 6rem clamp(1.5rem, 5vw, 5rem) 6rem 0; }
+.B h2 { font: 400 clamp(1.8rem, 3vw, 2.7rem)/1.25 'Cinzel', serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+.B .role { margin: 1rem 0 2.5rem; font: 300 0.8rem 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.1em; text-transform: lowercase; }
+.B dl { font: 300 0.92rem 'Plus Jakarta Sans', sans-serif; }
+.B dl div { display: flex; gap: 1.2rem; padding: 0.55rem 0; }
+.B dt { width: 7.5rem; color: var(--dim); }
+.B dd { color: var(--ink); }
+.B p { margin-top: 2.5rem; max-width: 34rem; font: 300 1.02rem/1.9 'Plus Jakarta Sans', sans-serif; color: var(--soft); }
+
+/* ───── C · Geist Mono — a film slate: sprocket edge, ruled table, frame caption ───── */
+.C .slate { display: grid; grid-template-columns: auto 1fr; border: 1px solid var(--line); }
+.C .film { position: relative; padding: 1.4rem 2.2rem; border-right: 1px solid var(--line); }
+.C .film::before, .C .film::after { content: ''; position: absolute; top: 0; bottom: 0; width: 0.9rem; background: repeating-linear-gradient(var(--bg) 0 0.7rem, transparent 0.7rem 1.35rem); border-inline: 1px solid var(--line); }
+.C .film::before { left: 0; } .C .film::after { right: 0; }
+.C .film img { width: clamp(13rem, 20vw, 19rem); aspect-ratio: 3/4; object-fit: cover; }
+.C .film span { display: block; margin-top: 0.8rem; text-align: center; }
+.C .info { display: flex; flex-direction: column; font-family: 'Geist Mono', monospace; }
+.C h2 { padding: 1.6rem 2rem; font: 400 clamp(1.5rem, 2.6vw, 2.3rem)/1.2 'Geist Mono', monospace; letter-spacing: -0.02em; color: var(--ink); text-transform: uppercase; border-bottom: 1px solid var(--line); }
+.C .t { display: grid; grid-template-columns: 1fr 1fr; }
+.C .t div { padding: 1.1rem 2rem; border-bottom: 1px solid var(--line); }
+.C .t div:nth-child(odd) { border-right: 1px solid var(--line); }
+.C .t dd { margin-top: 0.3rem; color: var(--ink); font-size: 0.85rem; }
+.C p { margin: auto 0 0; padding: 1.6rem 2rem; font-size: 0.84rem; line-height: 2; color: var(--soft); }
+
+/* ───── D · DM Serif Display / Instrument Serif — type first, the portrait sits inside the name ───── */
+.D .name { position: relative; text-align: center; }
+.D .name span { display: block; font: 400 clamp(4.5rem, 13vw, 12rem)/0.9 'DM Serif Display', serif; letter-spacing: -0.03em; color: var(--ink); }
+.D .name span:nth-child(1) { text-align: left; }
+.D .name .r2 { display: flex; align-items: center; justify-content: flex-end; gap: 3rem; }
+.D .name .r2 b { font-weight: 400; }
+.D .name span:nth-child(3) { text-align: left; padding-left: 12%; }
+.D .name img { width: clamp(7rem, 11vw, 10rem); aspect-ratio: 3/4; object-fit: cover; transform: rotate(-3deg); }
+.D .run { margin-top: 4rem; font: 400 clamp(1.1rem, 1.7vw, 1.45rem)/1.6 'Instrument Serif', serif; color: var(--soft); max-width: 60rem; }
+.D .run i { color: var(--ink); }
+.D p { margin-top: 1.5rem; max-width: 44rem; font: 400 0.8rem/2 var(--mono); color: var(--dim); }
+
+/* ───── E · JetBrains Mono — a shell session ───── */
+.E .box { position: relative; max-width: 62rem; margin: 2rem auto 0; padding: 2.4rem 2.2rem 2rem; border: 1px solid var(--line); }
+.E .box > .k { position: absolute; top: -0.65rem; left: 1.5rem; padding: 0 0.6rem; background: var(--bg); }
+.E .cmd { color: var(--dim); } .E .cmd b { color: var(--ink); font-weight: 400; }
+.E .out { display: grid; grid-template-columns: 1fr auto; gap: 2.5rem; margin: 1rem 0 2rem; }
+.E pre { font: 400 0.86rem/2 var(--mono); color: var(--soft); white-space: pre-wrap; }
+.E pre i { font-style: normal; color: var(--dim); }
+.E img { width: 12rem; aspect-ratio: 3/4; object-fit: cover; outline: 1px solid var(--line); outline-offset: 6px; }
+.E blockquote { margin-top: 0.6rem; padding-left: 1.2rem; border-left: 1px solid var(--line); line-height: 2; color: var(--soft); }
+
+/* ───── F · Cormorant Garamond — a page: margin notes, drop cap, narrow plate ───── */
+.F .page { display: grid; grid-template-columns: 13rem 1fr 15rem; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.F .notes { padding-top: 0.6rem; font: italic 400 1rem/1.5 'Cormorant Garamond', serif; color: var(--dim); }
+.F .notes div { margin-bottom: 1.4rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
+.F .notes dd { color: var(--soft); font-style: normal; font-size: 1.05rem; }
+.F h2 { font: 300 clamp(2.4rem, 4.6vw, 4.2rem)/1.05 'Cormorant Garamond', serif; letter-spacing: -0.01em; color: var(--ink); }
+.F h2 em { font-style: italic; }
+.F .role { margin: 1rem 0 2.4rem; font: italic 400 1.15rem 'Cormorant Garamond', serif; color: var(--dim); text-transform: none; letter-spacing: 0; }
+.F p { font: 300 clamp(1.25rem, 1.7vw, 1.55rem)/1.55 'Cormorant Garamond', serif; color: var(--soft); max-width: 36rem; }
+.F p::first-letter { float: left; margin: 0.12em 0.14em 0 0; font: 300 4.6em/0.78 'Cormorant Garamond', serif; color: var(--ink); }
+.F figure img { aspect-ratio: 2/3; object-fit: cover; }
+.F figcaption { margin-top: 0.6rem; font: italic 400 0.95rem 'Cormorant Garamond', serif; color: var(--dim); }
+
+/* ───── G · Syne / Space Grotesk — a loud numeral behind a quiet table ───── */
+.G .stage { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; min-height: 70vh; }
+.G .num { position: absolute; right: -4%; top: -10%; font: 700 clamp(16rem, 34vw, 34rem)/0.8 'Syne', sans-serif; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.16); user-select: none; }
+.G figure, .G .col { position: relative; }
+.G figure img { width: min(100%, 24rem); aspect-ratio: 4/5; object-fit: cover; margin-left: auto; }
+.G h2 { font: 700 clamp(2.2rem, 4vw, 3.6rem)/1 'Syne', sans-serif; letter-spacing: -0.03em; color: var(--ink); }
+.G .role { margin: 0.9rem 0 2.2rem; font: 300 0.9rem 'Space Grotesk', sans-serif; letter-spacing: 0.02em; text-transform: none; }
+.G dl div { display: grid; grid-template-columns: 8rem 1fr; padding: 0.8rem 0; border-top: 1px solid var(--line); font: 400 0.95rem 'Space Grotesk', sans-serif; }
+.G dl div:last-child { border-bottom: 1px solid var(--line); }
+.G dd { color: var(--ink); }
+.G p { margin-top: 2rem; max-width: 32rem; font: 300 1.05rem/1.75 'Space Grotesk', sans-serif; }
+
+/* ───── H · Instrument Serif / Caveat — sketchbook margin notes, like the hero ───── */
+.H .sheet { position: relative; display: grid; grid-template-columns: minmax(16rem, 22rem) 1fr; gap: clamp(3rem, 8vw, 8rem); padding-right: 0; align-items: center; }
+.H .sheet > div { padding-left: clamp(8rem, 12vw, 11rem); }
+.H figure { position: relative; width: min(100%, 22rem); }
+.H figure img { aspect-ratio: 3/4; object-fit: cover; }
+.H .note { position: absolute; font: 500 1.35rem/1.05 'Caveat', cursive; color: var(--soft); white-space: nowrap; transform: rotate(var(--r, -3deg)); }
+.H .note svg { position: absolute; width: 3.6rem; height: 2.4rem; fill: none; stroke: var(--soft); stroke-width: 1.4; stroke-linecap: round; }
+.H .n1 { left: calc(100% + 1rem); top: 8%; --r: -4deg; } .H .n1 svg { right: calc(100% + 0.2rem); top: 0.7rem; }
+.H .n2 { left: calc(100% + 1rem); top: 38%; --r: 2deg; } .H .n2 svg { right: calc(100% + 0.2rem); top: 0.5rem; }
+.H .n3 { left: calc(100% + 1rem); top: 68%; --r: -2deg; } .H .n3 svg { right: calc(100% + 0.2rem); top: 0.5rem; }
+.H h2 { font: 400 clamp(2.8rem, 6vw, 5.6rem)/0.98 'Instrument Serif', serif; letter-spacing: -0.02em; color: var(--ink); }
+.H .role { margin: 1.2rem 0 2rem; font: 500 1.4rem 'Caveat', cursive; letter-spacing: 0; text-transform: none; color: var(--dim); }
+.H p { max-width: 34rem; font: 400 clamp(1.25rem, 1.8vw, 1.6rem)/1.45 'Instrument Serif', serif; color: var(--soft); }
+.H .loc { margin-top: 2rem; color: var(--dim); }
+
+/* ───── I · Fraunces / IBM Plex Mono — a ruler down the side, facts sit on its ticks ───── */
+.I .grid { display: grid; grid-template-columns: 11rem 1fr 18rem; gap: clamp(1.5rem, 4vw, 4rem); }
+.I .ruler { position: relative; border-right: 1px solid var(--line); background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 12px) right / 10px 100% no-repeat; }
+.I .ruler div { position: absolute; right: 18px; font: 300 0.68rem 'IBM Plex Mono', monospace; letter-spacing: 0.08em; color: var(--dim); text-align: right; white-space: nowrap; }
+.I .ruler div b { display: block; font-weight: 400; color: var(--ink); font-size: 0.82rem; letter-spacing: 0; }
+.I h2 { font: italic 300 clamp(3rem, 6.4vw, 6rem)/0.98 'Fraunces', serif; letter-spacing: -0.03em; color: var(--ink); }
+.I .role { margin: 1.2rem 0 2rem; font: 300 0.74rem 'IBM Plex Mono', monospace; }
+.I p { max-width: 36rem; font: 300 1.3rem/1.55 'Fraunces', serif; color: var(--soft); }
+.I figure img { aspect-ratio: 3/4; object-fit: cover; }
+.I figcaption { margin-top: 0.7rem; font: 300 0.68rem 'IBM Plex Mono', monospace; color: var(--dim); letter-spacing: 0.1em; }
+
+/* ───── J · Bodoni Moda — cover: a wide crop with the name set across it ───── */
+.J { padding-top: 0; padding-inline: 0; }
+.J .cover { position: relative; height: min(78vh, 46rem); margin-top: 3rem; }
+.J .cover img { width: 100%; height: 100%; object-fit: cover; object-position: center 58%; }
+.J .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 35%, var(--bg) 98%), linear-gradient(90deg, rgba(5, 5, 7, 0.55), transparent 55%); }
+.J h2 { position: absolute; z-index: 2; left: clamp(1.2rem, 6vw, 5rem); bottom: 1.5rem; font: 400 clamp(3.4rem, 9vw, 8.4rem)/0.92 'Bodoni Moda', serif; letter-spacing: -0.03em; color: var(--ink); }
+.J h2 em { font-style: italic; font-weight: 400; }
+.J .below { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 6vw, 6rem); padding: 2rem clamp(1.2rem, 6vw, 5rem) 0; }
+.J .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 2rem; }
+.J .facts dd { margin-top: 0.3rem; color: var(--ink); font-size: 0.85rem; }
+.J p { font: 400 1.15rem/1.7 'Bodoni Moda', serif; color: var(--soft); }
+
+/* ───── shared: the "$ cat about.txt" description ───── */
+.cmd { font: 400 0.84rem var(--mono); color: var(--dim); } .cmd b { color: var(--ink); font-weight: 400; }
+.bq { margin-top: 0.7rem; padding-left: 1.2rem; border-left: 1px solid var(--line); font: 400 0.86rem/2 var(--mono); color: var(--soft); max-width: 46rem; }
+.caret { display: inline-block; width: 0.55em; height: 1.05em; margin-left: 0.2em; vertical-align: -0.18em; background: var(--ink); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.kv { font: 400 0.86rem/2 var(--mono); color: var(--soft); white-space: pre-wrap; } .kv i { font-style: normal; color: var(--dim); }
+
+/* ───── K · Newsreader — name over two terminal columns ───── */
+.K h2 { font: 300 clamp(3rem, 7vw, 6.4rem)/0.95 'Newsreader', serif; letter-spacing: -0.03em; color: var(--ink); }
+.K .head { display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: end; padding-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
+.K figure { width: clamp(12rem, 20vw, 18rem); } .K figure img { aspect-ratio: 4/5; object-fit: cover; }
+.K .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(2rem, 6vw, 6rem); margin-top: 2.5rem; }
+
+/* ───── L · JetBrains Mono — two panes and a status bar ───── */
+.L .term { border: 1px solid var(--line); }
+.L .panes { display: grid; grid-template-columns: auto 1fr; }
+.L .pane { position: relative; padding: 2.2rem 1.8rem 1.6rem; }
+.L .pane + .pane { border-left: 1px solid var(--line); }
+.L .pane > .k { position: absolute; top: -0.6rem; left: 1rem; padding: 0 0.5rem; background: var(--bg); }
+.L .p1 img { width: 15rem; aspect-ratio: 3/4; object-fit: cover; margin-bottom: 1.4rem; }
+.L h2 { font: 400 clamp(1.5rem, 2.6vw, 2.1rem)/1.2 var(--mono); letter-spacing: -0.02em; color: var(--ink); margin-bottom: 1.4rem; }
+.L .status { display: flex; gap: 1.5rem; justify-content: space-between; padding: 0.45rem 1rem; border-top: 1px solid var(--line); font: 400 0.7rem var(--mono); color: var(--dim); } .L .status b { color: var(--ink); font-weight: 400; }
+
+/* ───── M · Geist Mono — man page ───── */
+.M .man { max-width: 64rem; margin: 0 auto; font: 400 0.86rem/1.9 'Geist Mono', monospace; }
+.M .hd { display: flex; justify-content: space-between; color: var(--dim); padding-bottom: 1.4rem; }
+.M h2 { margin: 1.8rem 0 0.5rem; font: 400 0.86rem 'Geist Mono', monospace; letter-spacing: 0.04em; color: var(--ink); }
+.M .sec { padding-left: 3rem; color: var(--soft); max-width: 46rem; }
+.M .sec .bq { margin: 0; padding: 0; border: 0; font-family: 'Geist Mono', monospace; }
+.M .row { display: grid; grid-template-columns: 14rem 1fr; } .M .row span:first-child { color: var(--dim); }
+.M figure { float: right; margin: 0 0 1.5rem 3rem; width: 15rem; } .M figure img { aspect-ratio: 3/4; object-fit: cover; outline: 1px solid var(--line); outline-offset: 6px; }
+.M .ft { clear: both; display: flex; justify-content: space-between; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--dim); }
+
+/* ───── N · Fraunces + JetBrains Mono — a directory listing ───── */
+.N h2 { font: italic 300 clamp(2.8rem, 6vw, 5.4rem)/1 'Fraunces', serif; letter-spacing: -0.03em; color: var(--ink); margin-bottom: 2.5rem; }
+.N .ls { font: 400 0.84rem/2.1 var(--mono); color: var(--soft); white-space: pre; overflow-x: auto; } .N .ls i { font-style: normal; color: var(--dim); }
+.N .ls b { font-weight: 400; color: var(--ink); }
+.N .lower { display: grid; grid-template-columns: 1fr 15rem; gap: 4rem; margin-top: 2rem; align-items: start; }
+.N img { aspect-ratio: 3/4; object-fit: cover; outline: 1px solid var(--line); outline-offset: 6px; }
+
+/* ───── O · Cinzel + JetBrains Mono — a JSON file ───── */
+.O .grid { display: grid; grid-template-columns: 1fr 17rem; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+.O h2 { font: 400 clamp(1.6rem, 3vw, 2.6rem)/1.3 'Cinzel', serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); margin-bottom: 2.2rem; }
+.O pre { font: 400 0.88rem/2 var(--mono); color: var(--ink); } .O pre i { font-style: normal; color: var(--dim); }
+.O img { aspect-ratio: 3/4; object-fit: cover; }
+.O .figcap { margin-top: 0.7rem; }
+
+/* ───── P · Bodoni Moda + JetBrains Mono — a terminal laid over the full-bleed portrait ───── */
+.P { padding: 0; }
+.P .bg { position: absolute; inset: 0; } .P .bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; filter: brightness(0.85); }
+.P .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, rgba(5, 5, 7, 0.35) 50%, transparent); }
+.P .in { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 5.5rem clamp(1.2rem, 6vw, 5rem) 4rem; }
+.P h2 { font: 400 clamp(3.4rem, 8.4vw, 8rem)/0.92 'Bodoni Moda', serif; letter-spacing: -0.03em; color: var(--ink); }
+.P h2 em { font-style: italic; }
+.P .win { max-width: 44rem; padding: 1.5rem 1.8rem; border: 1px solid var(--line); background: rgba(5, 5, 7, 0.82); backdrop-filter: blur(6px); }
+
+/* ───── Q · Instrument Serif + JetBrains Mono — tall portrait, a session that keeps going ───── */
+.Q { padding: 0; }
+.Q .grid { display: grid; grid-template-columns: 0.9fr 1fr; min-height: 100vh; }
+.Q figure img { width: 100%; height: 100%; min-height: 100vh; object-fit: cover; }
+.Q .col { align-self: center; padding: 6rem clamp(1.5rem, 5vw, 5rem); }
+.Q h2 { font: 400 clamp(3rem, 6vw, 5.4rem)/0.98 'Instrument Serif', serif; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 2.4rem; }
+.Q .gap { height: 1.6rem; }
+
+/* ───── R · DM Serif Display + JetBrains Mono — box-drawing table ───── */
+.R h2 { font: 400 clamp(3.4rem, 8vw, 7rem)/0.94 'DM Serif Display', serif; letter-spacing: -0.03em; color: var(--ink); }
+.R .grid { display: grid; grid-template-columns: 1fr auto; gap: 3rem; margin-top: 3rem; align-items: start; }
+.R .tbl { border: 1px solid var(--line); font: 400 0.86rem var(--mono); max-width: 42rem; } .R .tbl div { display: grid; grid-template-columns: 9rem 1fr; padding: 0.7rem 1rem; border-bottom: 1px solid var(--line); } .R .tbl div:last-child { border-bottom: 0; } .R .tbl span:first-child { color: var(--dim); } .R .tbl span:last-child { color: var(--ink); }
+.R pre.box { font: 400 0.86rem/1.7 var(--mono); color: var(--soft); overflow-x: auto; } .R pre.box i { font-style: normal; color: var(--dim); } .R pre.box b { font-weight: 400; color: var(--ink); }
+.R img { width: 14rem; aspect-ratio: 3/4; object-fit: cover; }
+
+/* ───── S · Syne + JetBrains Mono — an editor: tabs, line numbers, one sentence a line ───── */
+.S .editor { border: 1px solid var(--line); }
+.S .tabs { display: flex; border-bottom: 1px solid var(--line); font: 400 0.74rem var(--mono); color: var(--dim); }
+.S .tabs span { padding: 0.7rem 1.4rem; border-right: 1px solid var(--line); } .S .tabs .on { color: var(--ink); box-shadow: inset 0 -1px 0 var(--ink); }
+.S .body { display: grid; grid-template-columns: 1fr 17rem; }
+.S .code { padding: 2rem 1.6rem; border-right: 1px solid var(--line); }
+.S h2 { font: 700 clamp(2.2rem, 4.4vw, 4rem)/1 'Syne', sans-serif; letter-spacing: -0.03em; color: var(--ink); margin-bottom: 2rem; }
+.S .ln { display: grid; grid-template-columns: 2.4rem 1fr; font: 400 0.86rem/2.05 var(--mono); color: var(--soft); } .S .ln i { font-style: normal; color: var(--dim); text-align: right; padding-right: 1rem; user-select: none; }
+.S .side { padding: 1.4rem; } .S .side img { aspect-ratio: 3/4; object-fit: cover; width: 100%; }
+
+/* ───── T · Geist Mono — everything on a grid, name in capitals ───── */
+.T h2 { font: 400 clamp(2.4rem, 7.2vw, 6.6rem)/1 'Geist Mono', monospace; letter-spacing: -0.06em; text-transform: uppercase; color: var(--ink); padding-bottom: 1.6rem; }
+.T .rule { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); }
+.T .rule div { padding: 1rem 1.1rem; border-right: 1px solid var(--line); font: 400 0.82rem 'Geist Mono', monospace; color: var(--ink); } .T .rule div:last-child { border-right: 0; } .T .rule dt { margin-bottom: 0.3rem; }
+.T .low { display: grid; grid-template-columns: 1fr 16rem; gap: 2rem; border: 1px solid var(--line); border-top: 0; }
+.T .low .t { padding: 1.6rem 1.4rem; } .T .low .t .bq { font-family: 'Geist Mono', monospace; }
+.T .low figure { border-left: 1px solid var(--line); padding: 1rem; } .T .low img { aspect-ratio: 3/4; object-fit: cover; width: 100%; }
+
+@media (max-width: 860px) {
+  .K .head, .K .cols, .L .panes, .N .lower, .O .grid, .Q .grid, .R .grid, .S .body, .T .low { grid-template-columns: 1fr; }
+  .T .rule { grid-template-columns: 1fr 1fr; } .M figure { float: none; margin: 0 0 1.5rem; } .M .row { grid-template-columns: 1fr; }
+  .Q figure img { min-height: 60vh; } .P .win { max-width: none; }
+}
+
+@media (max-width: 860px) {
+  .H .sheet > div { padding-left: 0; }
+  .A .top, .B .grid, .C .slate, .E .out, .F .page, .G .stage, .H .sheet, .I .grid, .J .below { grid-template-columns: 1fr; }
+  .A .facts { grid-template-columns: 1fr 1fr; } .B figure { height: 70vh; } .B .col { padding: 2rem 1.5rem 5rem; }
+  .H .note { position: static; display: block; margin-top: 0.4rem; } .H .note svg { display: none; }
+  .I .ruler { display: none; } .D .name img { display: none; }
+}
+</style>
+</head>
+<body>
+<nav class="bar"><span>PROFILE VARIANTS</span>
+  <a href="#A">A</a><a href="#B">B</a><a href="#C">C</a><a href="#D">D</a><a href="#E">E</a><a href="#F">F</a><a href="#G">G</a><a href="#H">H</a><a href="#I">I</a><a href="#J">J</a><a href="#K">K</a><a href="#L">L</a><a href="#M">M</a><a href="#N">N</a><a href="#O">O</a><a href="#P">P</a><a href="#Q">Q</a><a href="#R">R</a><a href="#S">S</a><a href="#T">T</a>
+</nav>
+
+<!-- A -->
+<section class="v A" id="A"><div class="tag"><b>A</b><span>Newsreader · JetBrains Mono — giant name, facts in a row</span></div>
+ <div class="wrap">
+  <div class="top">
+   <div><h2>Sajid Al<br>Nahian Mugdho</h2><div class="k role">low-level software, 3D environment art &amp; electronic music</div></div>
+   <figure><img src="../public/images/nahian.webp" alt=""></figure>
+  </div>
+  <dl class="facts">
+   <div><dt class="k">age</dt><dd>22</dd></div><div><dt class="k">institution</dt><dd>Islamic University of Technology</dd></div>
+   <div><dt class="k">degree</dt><dd>B.Sc. Computer Science &amp; Engineering</dd></div><div><dt class="k">standing</dt><dd>Year 2, Semester 2</dd></div>
+   <div><dt class="k">location</dt><dd>ঢাকা (dhaka, bd)</dd></div>
+  </dl>
+  <p>I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</p>
+ </div></section>
+
+<!-- B -->
+<section class="v B" id="B"><div class="tag"><b>B</b><span>Cinzel · Plus Jakarta Sans — half-page portrait</span></div>
+ <div class="grid">
+  <figure><img src="../public/images/nahian.webp" alt=""></figure>
+  <div class="col">
+   <h2>Sajid Al Nahian<br>Mugdho</h2>
+   <div class="role">low-level software, 3D environment art &amp; electronic music</div>
+   <dl>
+    <div><dt>age</dt><dd>22</dd></div><div><dt>institution</dt><dd>Islamic University of Technology</dd></div>
+    <div><dt>degree</dt><dd>B.Sc. in Computer Science and Engineering</dd></div><div><dt>standing</dt><dd>Year 2, Semester 2</dd></div>
+    <div><dt>location</dt><dd>ঢাকা (dhaka, bd)</dd></div>
+   </dl>
+   <p>I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</p>
+  </div>
+ </div></section>
+
+<!-- C -->
+<section class="v C" id="C"><div class="tag"><b>C</b><span>Geist Mono — film slate</span></div>
+ <div class="wrap"><div class="slate">
+  <div class="film"><img src="../public/images/nahian.webp" alt=""><span class="k">fig. 01 — notenderdreams</span></div>
+  <div class="info">
+   <h2>Sajid Al Nahian Mugdho</h2>
+   <dl class="t">
+    <div><dt class="k">age</dt><dd>22</dd></div><div><dt class="k">location</dt><dd>ঢাকা (dhaka, bd)</dd></div>
+    <div><dt class="k">institution</dt><dd>Islamic University of Technology</dd></div><div><dt class="k">standing</dt><dd>Year 2, Semester 2</dd></div>
+    <div><dt class="k">degree</dt><dd>B.Sc. in Computer Science and Engineering</dd></div><div><dt class="k">focus</dt><dd>low-level software, 3D environment art &amp; electronic music</dd></div>
+   </dl>
+   <p>I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</p>
+  </div>
+ </div></div></section>
+
+<!-- D -->
+<section class="v D" id="D"><div class="tag"><b>D</b><span>DM Serif Display · Instrument Serif — type first</span></div>
+ <div class="wrap">
+  <div class="name"><span>Sajid Al</span><span class="r2"><img src="../public/images/nahian.webp" alt=""><b>Nahian</b></span><span>Mugdho</span></div>
+  <div class="run">22, studying <i>B.Sc. in Computer Science and Engineering</i> at the <i>Islamic University of Technology</i>, Year 2, Semester 2. Based in <i>ঢাকা (dhaka, bd)</i>. Low-level software, 3D environment art &amp; electronic music.</div>
+  <p>I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</p>
+ </div></section>
+
+<!-- E -->
+<section class="v E" id="E"><div class="tag"><b>E</b><span>JetBrains Mono — a shell session</span></div>
+ <div class="box"><span class="k">01 / profile</span>
+  <div class="cmd">$ <b>whoami</b></div>
+  <div class="out">
+<pre>name        <i>=</i> sajid al nahian mugdho
+age         <i>=</i> 22
+institution <i>=</i> Islamic University of Technology
+degree      <i>=</i> B.Sc. in Computer Science and Engineering
+standing    <i>=</i> Year 2, Semester 2
+location    <i>=</i> ঢাকা (dhaka, bd)
+focus       <i>=</i> low-level software, 3D environment art &amp; electronic music</pre>
+   <img src="../public/images/nahian.webp" alt="">
+  </div>
+  <div class="cmd">$ <b>cat</b> about.txt</div>
+  <blockquote>I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</blockquote>
+ </div></section>
+
+<!-- F -->
+<section class="v F" id="F"><div class="tag"><b>F</b><span>Cormorant Garamond — a page with margin notes</span></div>
+ <div class="wrap"><div class="page">
+  <dl class="notes">
+   <div><dt>age</dt><dd>22</dd></div><div><dt>institution</dt><dd>Islamic University of Technology</dd></div>
+   <div><dt>degree</dt><dd>B.Sc. in Computer Science and Engineering</dd></div><div><dt>standing</dt><dd>Year 2, Semester 2</dd></div>
+   <div><dt>location</dt><dd>ঢাকা (dhaka, bd)</dd></div>
+  </dl>
+  <div>
+   <h2>Sajid Al Nahian <em>Mugdho</em></h2>
+   <div class="k role">low-level software, 3D environment art &amp; electronic music</div>
+   <p>I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</p>
+  </div>
+  <figure><img src="../public/images/nahian.webp" alt=""><figcaption>fig. 01 — notenderdreams</figcaption></figure>
+ </div></div></section>
+
+<!-- G -->
+<section class="v G" id="G"><div class="tag"><b>G</b><span>Syne · Space Grotesk — loud numeral, quiet table</span></div>
+ <div class="wrap"><div class="stage">
+  <div class="num" aria-hidden="true">22</div>
+  <div class="col">
+   <h2>Sajid Al Nahian Mugdho</h2>
+   <div class="k role">low-level software, 3D environment art &amp; electronic music</div>
+   <dl>
+    <div><dt class="k">institution</dt><dd>Islamic University of Technology</dd></div><div><dt class="k">degree</dt><dd>B.Sc. in Computer Science and Engineering</dd></div>
+    <div><dt class="k">standing</dt><dd>Year 2, Semester 2</dd></div><div><dt class="k">location</dt><dd>ঢাকা (dhaka, bd)</dd></div>
+   </dl>
+   <p>I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</p>
+  </div>
+  <figure><img src="../public/images/nahian.webp" alt=""></figure>
+ </div></div></section>
+
+<!-- H -->
+<section class="v H" id="H"><div class="tag"><b>H</b><span>Instrument Serif · Caveat — sketchbook notes</span></div>
+ <div class="wrap"><div class="sheet">
+  <figure><img src="../public/images/nahian.webp" alt="">
+   <div class="note n1"><svg viewBox="0 0 60 40"><path d="M58 8 C40 4 18 10 4 30 M4 30 L6 18 M4 30 L16 31"/></svg>age 22</div>
+   <div class="note n2"><svg viewBox="0 0 60 40"><path d="M58 20 C42 14 22 18 4 24 M4 24 L14 14 M4 24 L15 31"/></svg>iut, year 2 sem 2</div>
+   <div class="note n3"><svg viewBox="0 0 60 40"><path d="M58 8 C44 24 24 30 4 24 M4 24 L12 14 M4 24 L16 28"/></svg>ঢাকা, bd</div>
+  </figure>
+  <div>
+   <h2>Sajid Al Nahian Mugdho</h2>
+   <div class="role">low-level software, 3D environment art &amp; electronic music</div>
+   <p>I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</p>
+   <div class="k loc">B.Sc. in Computer Science and Engineering · Islamic University of Technology</div>
+  </div>
+ </div></div></section>
+
+<!-- I -->
+<section class="v I" id="I"><div class="tag"><b>I</b><span>Fraunces · IBM Plex Mono — ruler</span></div>
+ <div class="wrap"><div class="grid">
+  <div class="ruler" style="min-height:34rem">
+   <div style="top:0.2rem">age<b>22</b></div><div style="top:7rem">institution<b>Islamic University of Technology</b></div>
+   <div style="top:14rem">degree<b>B.Sc. in CSE</b></div><div style="top:21rem">standing<b>Year 2, Semester 2</b></div><div style="top:28rem">location<b>ঢাকা (dhaka, bd)</b></div>
+  </div>
+  <div>
+   <h2>Sajid Al Nahian Mugdho</h2>
+   <div class="k role">low-level software, 3D environment art &amp; electronic music</div>
+   <p>I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</p>
+  </div>
+  <figure><img src="../public/images/nahian.webp" alt=""><figcaption>FIG. 01 — NOTENDERDREAMS</figcaption></figure>
+ </div></div></section>
+
+<!-- J -->
+<section class="v J" id="J"><div class="tag"><b>J</b><span>Bodoni Moda — cover</span></div>
+ <div class="cover"><img src="../public/images/nahian.webp" alt=""><h2>Sajid Al Nahian <em>Mugdho</em></h2></div>
+ <div class="below">
+  <dl class="facts">
+   <div><dt class="k">age</dt><dd>22</dd></div><div><dt class="k">standing</dt><dd>Year 2, Semester 2</dd></div>
+   <div><dt class="k">institution</dt><dd>Islamic University of Technology</dd></div><div><dt class="k">location</dt><dd>ঢাকা (dhaka, bd)</dd></div>
+   <div style="grid-column:1/-1"><dt class="k">degree</dt><dd>B.Sc. in Computer Science and Engineering</dd></div>
+  </dl>
+  <p>I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</p>
+ </div></section>
+<!-- K -->
+<section class="v K" id="K"><div class="tag"><b>K</b><span>Newsreader · JetBrains Mono — name, then two terminal columns</span></div>
+<div class="wrap"><div class="head"><div><h2>Sajid Al Nahian<br>Mugdho</h2></div><figure><img src="../public/images/nahian.webp" alt=""></figure></div>
+<div class="cols"><div><div class="cmd">$ <b>whoami</b></div>
+<div class="kv">name        <i>=</i> sajid al nahian mugdho
+age         <i>=</i> 22
+institution <i>=</i> Islamic University of Technology
+degree      <i>=</i> B.Sc. in Computer Science and Engineering
+standing    <i>=</i> Year 2, Semester 2
+location    <i>=</i> ঢাকা (dhaka, bd)</div></div><div><div class="cmd">$ <b>cat</b> about.txt</div><div class="bq">I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</div></div></div></div></section>
+
+<!-- L -->
+<section class="v L" id="L"><div class="tag"><b>L</b><span>JetBrains Mono — two panes and a status bar</span></div>
+<div class="wrap"><div class="term"><div class="panes">
+<div class="pane p1"><span class="k">~/profile</span><img src="../public/images/nahian.webp" alt=""><div class="cmd">$ <b>open</b> portrait.webp</div></div>
+<div class="pane"><span class="k">~/about</span><h2>sajid al nahian mugdho</h2><div class="cmd">$ <b>whoami</b></div>
+<div class="kv">age         <i>=</i> 22
+institution <i>=</i> Islamic University of Technology
+degree      <i>=</i> B.Sc. in Computer Science and Engineering
+standing    <i>=</i> Year 2, Semester 2
+location    <i>=</i> ঢাকা (dhaka, bd)</div><div style="height:1.8rem"></div><div class="cmd">$ <b>cat</b> about.txt</div><div class="bq">I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</div></div></div>
+<div class="status"><span><b>[0]</b> 0:profile* 1:about</span><span>low-level software, 3D environment art &amp; electronic music</span><span>dhaka, bd</span></div></div></div></section>
+
+<!-- M -->
+<section class="v M" id="M"><div class="tag"><b>M</b><span>Geist Mono — a man page</span></div>
+<div class="man"><div class="hd"><span>PROFILE(1)</span><span>notenderdreams</span><span>PROFILE(1)</span></div>
+<figure><img src="../public/images/nahian.webp" alt=""></figure>
+<h2>NAME</h2><div class="sec">sajid al nahian mugdho — low-level software, 3D environment art &amp; electronic music</div>
+<h2>DETAILS</h2><div class="sec"><div class="row"><span>age</span><span>22</span></div><div class="row"><span>institution</span><span>Islamic University of Technology</span></div><div class="row"><span>degree</span><span>B.Sc. in Computer Science and Engineering</span></div><div class="row"><span>standing</span><span>Year 2, Semester 2</span></div><div class="row"><span>location</span><span>ঢাকা (dhaka, bd)</span></div></div>
+<h2>DESCRIPTION</h2><div class="sec"><div class="bq" style="margin:0">I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</div></div>
+<div class="ft"><span>Dhaka</span><span>PROFILE(1)</span></div></div></section>
+
+<!-- N -->
+<section class="v N" id="N"><div class="tag"><b>N</b><span>Fraunces · JetBrains Mono — a directory listing</span></div>
+<div class="wrap"><h2>Sajid Al Nahian Mugdho</h2>
+<div class="cmd">$ <b>ls</b> -l profile/</div>
+<div class="ls"><i>-rw-r--r--</i>  <b>age</b>          22
+<i>-rw-r--r--</i>  <b>institution</b>  Islamic University of Technology
+<i>-rw-r--r--</i>  <b>degree</b>       B.Sc. in Computer Science and Engineering
+<i>-rw-r--r--</i>  <b>standing</b>     Year 2, Semester 2
+<i>-rw-r--r--</i>  <b>location</b>     ঢাকা (dhaka, bd)
+<i>-rw-r--r--</i>  <b>about.txt</b>
+<i>-rw-r--r--</i>  <b>portrait.webp</b></div>
+<div class="lower"><div><div class="cmd">$ <b>cat</b> about.txt</div><div class="bq">I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</div></div><div><img src="../public/images/nahian.webp" alt=""></div></div></div></section>
+
+<!-- O -->
+<section class="v O" id="O"><div class="tag"><b>O</b><span>Cinzel · JetBrains Mono — a JSON file</span></div>
+<div class="wrap"><div class="grid"><div><h2>Sajid Al Nahian Mugdho</h2>
+<div class="cmd">$ <b>cat</b> profile.json</div>
+<pre>{
+  <i>"age":</i> 22,
+  <i>"institution":</i> "Islamic University of Technology",
+  <i>"degree":</i> "B.Sc. in Computer Science and Engineering",
+  <i>"standing":</i> "Year 2, Semester 2",
+  <i>"location":</i> "ঢাকা (dhaka, bd)",
+  <i>"focus":</i> "low-level software, 3D environment art &amp; electronic music"
+}</pre>
+<div style="height:1.6rem"></div><div class="cmd">$ <b>cat</b> about.txt</div><div class="bq">I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</div></div>
+<div><img src="../public/images/nahian.webp" alt=""><div class="k figcap">fig. 01 — notenderdreams</div></div></div></div></section>
+
+<!-- P -->
+<section class="v P" id="P"><div class="tag"><b>P</b><span>Bodoni Moda · JetBrains Mono — terminal over the portrait</span></div>
+<div class="bg"><img src="../public/images/nahian.webp" alt=""></div><div class="in"><h2>Sajid Al Nahian <em>Mugdho</em></h2>
+<div class="win"><div class="cmd">$ <b>cat</b> about.txt</div><div class="bq">I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</div><div style="height:1.2rem"></div><div class="kv">age <i>=</i> 22   ·   Year 2, Semester 2   ·   ঢাকা (dhaka, bd)
+Islamic University of Technology
+B.Sc. in Computer Science and Engineering</div></div></div></section>
+
+<!-- Q -->
+<section class="v Q" id="Q"><div class="tag"><b>Q</b><span>Instrument Serif · JetBrains Mono — tall portrait, a session that keeps going</span></div>
+<div class="grid"><figure><img src="../public/images/nahian.webp" alt=""></figure><div class="col"><h2>Sajid Al Nahian Mugdho</h2>
+<div class="cmd">$ <b>whoami</b></div>
+<div class="kv">age         <i>=</i> 22
+institution <i>=</i> Islamic University of Technology
+degree      <i>=</i> B.Sc. in Computer Science and Engineering
+standing    <i>=</i> Year 2, Semester 2
+location    <i>=</i> ঢাকা (dhaka, bd)</div><div class="gap"></div><div class="cmd">$ <b>cat</b> about.txt</div><div class="bq">I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</div><div class="gap"></div><div class="cmd">$ <span class="caret"></span></div></div></div></section>
+
+<!-- R -->
+<section class="v R" id="R"><div class="tag"><b>R</b><span>DM Serif Display · JetBrains Mono — ruled table</span></div>
+<div class="wrap"><h2>Sajid Al<br>Nahian Mugdho</h2><div class="grid"><div>
+<div class="tbl"><div><span>age</span><span>22</span></div><div><span>institution</span><span>Islamic University of Technology</span></div><div><span>degree</span><span>B.Sc. in Computer Science and Engineering</span></div><div><span>standing</span><span>Year 2, Semester 2</span></div><div><span>location</span><span>ঢাকা (dhaka, bd)</span></div></div>
+<div style="height:1.6rem"></div><div class="cmd">$ <b>cat</b> about.txt</div><div class="bq">I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</div></div><img src="../public/images/nahian.webp" alt=""></div></div></section>
+
+<!-- S -->
+<section class="v S" id="S"><div class="tag"><b>S</b><span>Syne · JetBrains Mono — an editor, one sentence per line</span></div>
+<div class="wrap"><div class="editor"><div class="tabs"><span class="on">about.txt</span><span>profile.json</span><span>portrait.webp</span></div>
+<div class="body"><div class="code"><h2>Sajid Al Nahian Mugdho</h2><div class="cmd">$ <b>cat</b> -n about.txt</div><div class="ln" style="margin-top:.8rem"><i>1</i><span>I'm a CSE undergraduate from Dhaka who builds software from first principles.</span><i>2</i><span>Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography.</span><i>3</i><span>I like to experiment constantly without boxing myself into one lane.</span><i>4</i><span>If something's genuinely interesting, I'm all in.</span></div>
+<div style="height:1.8rem"></div><div class="kv">age <i>=</i> 22 · Year 2, Semester 2 · ঢাকা (dhaka, bd)
+Islamic University of Technology
+B.Sc. in Computer Science and Engineering</div></div><div class="side"><img src="../public/images/nahian.webp" alt=""></div></div></div></div></section>
+
+<!-- T -->
+<section class="v T" id="T"><div class="tag"><b>T</b><span>Geist Mono — everything on a grid, name in capitals</span></div>
+<div class="wrap"><h2>Sajid Al Nahian Mugdho</h2>
+<dl class="rule"><div><dt class="k">age</dt><dd>22</dd></div><div><dt class="k">institution</dt><dd>IUT</dd></div><div><dt class="k">degree</dt><dd>B.Sc. CSE</dd></div><div><dt class="k">standing</dt><dd>Year 2, Semester 2</dd></div><div><dt class="k">location</dt><dd>ঢাকা (dhaka, bd)</dd></div></dl>
+<div class="low"><div class="t"><div class="cmd">$ <b>cat</b> about.txt</div><div class="bq">I'm a CSE undergraduate from Dhaka who builds software from first principles. Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography. I like to experiment constantly without boxing myself into one lane. If something's genuinely interesting, I'm all in.</div><div style="height:1.4rem"></div><div class="cmd">$ <b>echo</b> $FOCUS</div><div class="bq">low-level software, 3D environment art &amp; electronic music</div></div><figure><img src="../public/images/nahian.webp" alt=""></figure></div></div></section>
+
+<script>const only=new URLSearchParams(location.search).get('v');if(only)document.querySelectorAll('.v').forEach(e=>{if(e.id!==only)e.style.display='none'});</script>
+</body>
+</html>

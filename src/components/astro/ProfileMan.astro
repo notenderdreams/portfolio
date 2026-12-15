@@ -1,0 +1,112 @@
+---
+// --profile, set as a man page: NAME, DETAILS, DESCRIPTION, footer.
+// Mono throughout; the portrait floats right. Content comes from siteMetadata.
+import { siteMetadata as m } from '../../data/metadata';
+
+const details = [
+  ['age', String(m.age)],
+  ['institution', m.university],
+  ['degree', m.degree],
+  ['standing', m.term],
+  ['location', `${m.locationBangla} (${m.location})`],
+];
+const name = m.name.replace(/\b\w/g, (c) => c.toUpperCase());
+const bio = [
+  "I'm a CSE undergraduate from Dhaka who builds software from first principles.",
+  'Outside of that, most of my time goes into listening to and making music along with 3D environment art and photography.',
+  'I like to experiment constantly without boxing myself into one lane.',
+  "If something's genuinely interesting, I'm all in.",
+];
+---
+
+<section id="about" class="pm">
+  <div class="section-header-outer"><div class="section-label">--profile</div></div>
+  <div class="pm-man">
+    <figure class="pm-fig">
+      <canvas class="pm-sig" id="pm-sig" aria-hidden="true"></canvas>
+      <img src="/images/nahian.webp" alt="Sajid Al Nahian" loading="lazy" />
+      <figcaption>1800 × 2400</figcaption>
+    </figure>
+
+    <h2>NAME</h2>
+    <div class="pm-sec">{name}</div>
+
+    <h2>DETAILS</h2>
+    <dl class="pm-sec">
+      {details.map(([k, v]) => <div class="pm-kv"><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+
+    <h2>DESCRIPTION</h2>
+    <p class="pm-sec pm-bio">{bio.map((s) => <span class="pm-s">{s} </span>)}</p>
+
+    <div class="pm-ft"></div>
+  </div>
+</section>
+
+<style>
+  .pm { position: relative; z-index: 10; background: var(--bg, #050507); border-top: 1px solid rgba(255, 255, 255, 0.14); padding: clamp(6rem, 12vh, 10rem) 0 clamp(6rem, 12vh, 10rem); }
+  .pm-man { max-width: min(64rem, 92vw); margin: clamp(2rem, 5vh, 3rem) auto 0; font: 400 0.86rem/1.9 var(--font-mono, monospace); color: var(--muted, #b4b1bf); }
+  .pm h2 { margin: 1.8rem 0 0.5rem; font: 400 0.86rem var(--font-mono, monospace); letter-spacing: 0.04em; color: var(--ink, #f4f1ff); }
+  .pm-sec { margin: 0; padding-left: 0; max-width: 46rem; color: #d9d6e2; }
+  .pm-kv { display: grid; grid-template-columns: 9rem 1fr; }
+  .pm-kv dt { color: var(--dim, #787c88); }
+  .pm-kv dd { margin: 0; color: var(--ink, #f4f1ff); }
+  .pm-bio { line-height: 2; }
+  .pm-fig { position: relative; float: right; margin: 0 0 1.5rem 3rem; width: 21rem; }
+  /* cyber-sigil corner: sits over the image's top-right corner, reaching out above and beside it */
+  .pm-sig { position: absolute; z-index: 3; right: -198px; top: -220px; width: 520px; height: 500px; pointer-events: none; }
+  .pm-fig img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; outline: 1px solid rgba(255, 255, 255, 0.14); outline-offset: 6px; }
+  .pm-fig figcaption { margin-top: 0.9rem; font-size: 0.66rem; letter-spacing: 0.1em; color: var(--dim, #787c88); }
+  .pm-ft { clear: both; margin-top: 3rem; height: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+
+  /* the page writes itself in, section by section */
+  .pm-man > * { opacity: 0; transform: translateY(10px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--i, 0) * 0.09s); }
+  .pm.in .pm-man > * { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .pm-man > * { transition: none; opacity: 1; transform: none; } }
+  @media (max-width: 760px) {
+    .pm-fig { float: none; margin: 0 0 1.5rem; }
+    .pm-sig { display: none; }
+    .pm-sec { padding-left: 1.2rem; } .pm-kv { grid-template-columns: 1fr; margin-bottom: 0.5rem; }
+  }
+</style>
+
+<script>
+  import '../../../lab/sigil-core.js';
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const Sigil = (window as unknown as { Sigil: any }).Sigil;
+  const sig = document.getElementById('pm-sig');
+  if (sig) {
+    // Corner piece for the portrait (variant F): the hero sigil, edge spines with ruler ticks, a scythe and a thorn knot.
+    Sigil.compose.corner = (g: CanvasRenderingContext2D, W: number, H: number) => {
+      const { needle, crescent, vine, sigil } = Sigil.geo;
+      Sigil.seed(16);
+      const cx = W * 0.62, cy = H * 0.44;
+      const ticks = (x: number, y: number, dx: number, dy: number, nx: number, ny: number) => {
+        for (let i = 0; i < 13; i++) { const L = 6 * (i % 4 === 0 ? 1.7 : i % 2 ? 0.8 : 1.15); needle(g, x + dx * i, y + dy * i, x + dx * i + nx * L, y + dy * i + ny * L, 0.9, 0.5); }
+      };
+      sigil(g, cx + 24, cy + 24, 160, 1);
+      needle(g, cx - W * 0.6, cy, cx + 20, cy, 2, 0.86);
+      needle(g, cx, cy - 30, cx, cy + H * 0.54, 2, 0.2);
+      needle(g, cx - W * 0.36, cy - 14, cx - 20, cy - 14, 0.9, 0.5);
+      needle(g, cx + 14, cy + 30, cx + 14, cy + H * 0.4, 0.9, 0.5);
+      ticks(cx - 44, cy, -20, 0, 0, 1);
+      ticks(cx, cy + 44, 0, 20, 1, 0);
+      crescent(g, cx, cy, 30, -Math.PI * 0.5, 0, 2.2);
+      for (let i = 0; i < 5; i++) vine(g, cx, cy, -Math.PI * 0.05 - (i / 4) * Math.PI * 0.5, 90 * (0.7 + ((i * 7) % 5) * 0.12), 1.8 * (0.8 + (i % 3) * 0.15), i % 2 ? 1 : -1);
+      return [cx, cy];
+    };
+    let t0 = 0;
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { t0 ||= performance.now(); o.disconnect(); } }).observe(sig);
+    document.fonts.ready.then(() => Sigil.run({
+      canvas: '#pm-sig', mode: 'braille', compose: 'corner', intro: 'radial', cell: () => [2, 4],
+      reveal: () => (/still/.test(location.search) ? 1 : t0 ? Math.min(1, (performance.now() - t0) / 2000) : 0),
+      lens: 'repel', lensR: 110, base: 0.9, flicker: 5, maxDpr: 2,
+    }));
+  }
+
+  const pm = document.querySelector<HTMLElement>('.pm');
+  if (pm) {
+    pm.querySelectorAll<HTMLElement>('.pm-man > *').forEach((el, i) => el.style.setProperty('--i', String(i)));
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { pm.classList.add('in'); io.disconnect(); } }, { threshold: 0.15 }).observe(pm);
+  }
+</script>
