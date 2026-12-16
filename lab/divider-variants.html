@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>divider variants</title>
+<style>
+  :root { --bg: #050507; --ink: #f4f1ff; --dim: #a4a8b8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 3rem 4vw 6rem; background: var(--bg); color: var(--ink); font: 400 0.8rem/1.6 "JetBrains Mono", ui-monospace, monospace; }
+  h1 { font-weight: 400; font-size: 0.86rem; margin: 0 0 2.5rem; color: var(--dim); }
+  .v { max-width: 56rem; margin: 0 auto 3.5rem; }
+  .v > b { display: block; font-weight: 400; color: var(--dim); margin-bottom: 0.4rem; }
+  .v > p { margin: 0.6rem 0 0; color: var(--dim); font-size: 0.7rem; }
+  .stage { padding: 2rem 0; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg * { vector-effect: non-scaling-stroke; }
+  .s { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .f { fill: var(--ink); stroke: none; }
+  .thin { stroke-width: 0.8; }
+  .mono { text-align: center; font-size: clamp(0.7rem, 2.6vw, 1rem); letter-spacing: 0.15em; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  .mono i { font-style: normal; color: var(--dim); }
+</style>
+</head>
+<body>
+<h1>--divider variants · pick one (A–F)</h1>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#f4f1ff" stop-opacity="0"/><stop offset="1" stop-color="#f4f1ff" stop-opacity="0.9"/></linearGradient>
+    <linearGradient id="fadeR" x1="0" x2="1"><stop offset="0" stop-color="#f4f1ff" stop-opacity="0.9"/><stop offset="1" stop-color="#f4f1ff" stop-opacity="0"/></linearGradient>
+  </defs>
+</svg>
+
+<!-- A: thorn vine, compass centre -->
+<div class="v"><b>A · thorn vine + compass</b>
+  <div class="stage">
+    <svg viewBox="0 0 800 80" aria-hidden="true">
+      <defs>
+        <g id="aHalf">
+          <path class="s" d="M378 40 C340 30 312 52 272 42 S200 33 160 43 S92 50 62 40 C46 34 38 22 49 18 C59 15 65 26 57 30"/>
+          <!-- thorns -->
+          <path class="s thin" d="M350 35l-3-7M326 47l-1 7M296 47l-4 6M262 40l-2-7M232 39l-1 7M204 36l-4-6M176 41l-2 6M146 44l-3-6M120 47l1 7M96 47l-3 6M74 43l-1 6"/>
+          <!-- buds -->
+          <path class="s" d="M312 46c-6-8-4-16 2-20 6 6 4 14-2 20zM214 36c-6-8-4-16 2-20 6 6 4 14-2 20zM132 47c8-2 14 4 14 10-8 2-14-4-14-10z"/>
+          <path class="s thin" d="M313 40v-8M215 30v-8"/>
+        </g>
+      </defs>
+      <use href="#aHalf"/>
+      <use href="#aHalf" transform="translate(800 0) scale(-1 1)"/>
+      <circle class="s" cx="400" cy="40" r="15"/>
+      <path class="s" d="M400 8v18M400 54v18M400 28l3 12-3 12-3-12z"/>
+      <path class="s thin" d="M385 40h8M407 40h8"/>
+      <path class="f" d="M400 4l2.5 8h-5z"/>
+    </svg>
+  </div>
+  <p>closest to your first reference. heavy, gothic.</p>
+</div>
+
+<!-- B: line with sprigs at both ends -->
+<div class="v"><b>B · hairline + sprig ends</b>
+  <div class="stage">
+    <svg viewBox="0 0 800 60" aria-hidden="true">
+      <defs>
+        <g id="bEnd">
+          <path class="s" d="M70 32c14-2 30-2 48-2"/>
+          <path class="s" d="M70 32c-8 0-14-5-12-10 3-4 9-2 9 3"/>
+          <path class="s" d="M84 31c-4-8-1-14 6-15 2 7-1 13-6 15zM100 30c-2-8 3-13 9-13 0 7-3 12-9 13zM88 32c-4 6-10 9-16 7 2-6 9-9 16-7zM104 31c-2 6-7 9-13 9 1-6 6-9 13-9z"/>
+          <path class="s thin" d="M50 40c18 0 40-1 70-8"/>
+        </g>
+      </defs>
+      <path d="M120 30H680" stroke="url(#fadeL)" class="s thin" style="stroke:var(--ink)"/>
+      <use href="#bEnd"/>
+      <use href="#bEnd" transform="translate(800 0) scale(-1 1)"/>
+    </svg>
+  </div>
+  <p>quiet. closest to your second reference.</p>
+</div>
+
+<!-- C: scroll flourish centre, fading rules -->
+<div class="v"><b>C · scroll flourish</b>
+  <div class="stage">
+    <svg viewBox="0 0 800 60" aria-hidden="true">
+      <defs>
+        <g id="cHalf">
+          <path class="s" d="M396 28c-8-12-22-14-30-6-6 7 0 15 8 12 6-3 4-11-2-11"/>
+          <path class="s" d="M372 30c-18 2-26 12-46 10-14-2-18-10-30-10-8 0-14 5-10 10 4 4 10 0 8-4"/>
+          <path class="s" d="M350 36c-10 6-18 12-14 18 4 5 12 2 12-4 0-4-5-5-7-2"/>
+          <path class="s thin" d="M270 32c-16 0-28 4-40 8"/>
+        </g>
+      </defs>
+      <path d="M40 30H200" stroke="url(#fadeL)" class="s thin"/>
+      <path d="M600 30H760" stroke="url(#fadeR)" class="s thin"/>
+      <use href="#cHalf" transform="translate(-60 0)"/>
+      <use href="#cHalf" transform="translate(860 0) scale(-1 1)"/>
+      <path class="s" d="M400 14c-6 2-6 10 0 12 6-2 6-10 0-12zM400 26v10"/>
+    </svg>
+  </div>
+  <p>third reference. ornate, soft.</p>
+</div>
+
+<!-- D: minimal diamond -->
+<div class="v"><b>D · rule + diamond + ticks</b>
+  <div class="stage">
+    <svg viewBox="0 0 800 40" aria-hidden="true">
+      <path d="M40 20H370" stroke="url(#fadeL)" class="s thin"/>
+      <path d="M430 20H760" stroke="url(#fadeR)" class="s thin"/>
+      <path class="s" d="M400 8l12 12-12 12-12-12z"/>
+      <path class="f" d="M400 17l3 3-3 3-3-3z"/>
+      <path class="s thin" d="M376 14v12M424 14v12M360 17v6M440 17v6"/>
+    </svg>
+  </div>
+  <p>safest. matches the sigil/bracket look.</p>
+</div>
+
+<!-- E: thorn vine, no centre piece, curled ends, long -->
+<div class="v"><b>E · bare thorn vine</b>
+  <div class="stage">
+    <svg viewBox="0 0 800 60" aria-hidden="true">
+      <defs>
+        <g id="eHalf">
+          <path class="s" d="M400 30C370 22 346 40 312 32S252 22 220 32 150 40 120 30C100 24 80 30 66 22 50 14 36 24 46 32c7 5 15-2 10-7"/>
+          <path class="s thin" d="M372 27l-2-7M346 38l0 7M320 31l-3-7M284 28l-1-7M252 25l-2-6M222 31l-2 6M190 35l-1 6M158 36l0 6M130 32l-3 6M100 27l-2-6"/>
+          <path class="s" d="M290 29c-4-8 0-14 6-15 3 6 0 12-6 15zM170 36c-4 8 0 13 6 14 3-6 0-11-6-14z"/>
+        </g>
+      </defs>
+      <use href="#eHalf"/>
+      <use href="#eHalf" transform="translate(800 0) scale(-1 1)"/>
+      <path class="f" d="M400 22l5 8-5 8-5-8z"/>
+    </svg>
+  </div>
+  <p>A without the compass; diamond only.</p>
+</div>
+
+<!-- F: monospace, matches man-page voice -->
+<div class="v"><b>F · mono glyph rule</b>
+  <div class="stage">
+    <div class="mono">────────────────────── <i>❖</i> ──────────────────────</div>
+    <div class="mono" style="margin-top:1.1rem"><i>· · ·</i> ─────────── ✦ ─────────── <i>· · ·</i></div>
+  </div>
+  <p>zero svg, text only. fits the --profile man page best.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>divider — sigil variants</title>
+<!-- bun lab/serve.ts → http://localhost:8100/lab/divider-sigil.html -->
+<style>
+@import '../node_modules/@fontsource/jetbrains-mono/400.css';
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #050507; color: #d9d6e2; }
+body { font: 400 12px/1.6 'JetBrains Mono', monospace; padding: 2rem clamp(1rem, 4vw, 3rem) 6rem; }
+h1 { font: 400 0.7rem 'JetBrains Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #787c88; margin-bottom: 3rem; }
+.v { max-width: 64rem; margin: 0 auto 4rem; }
+.tag { font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: #a4a8b8; margin-bottom: 0.6rem; }
+.tag b { color: #f4f1ff; font-weight: 400; margin-right: 0.8rem; }
+canvas { display: block; width: 100%; aspect-ratio: 900 / 240; }
+.narrow { max-width: 22rem; }
+</style>
+</head>
+<body>
+<h1>--divider · braille sigil variants (A–D) · bottom row = phone width</h1>
+<div id="list"></div>
+<script src="sigil-core.js"></script>
+<script>
+const G = Sigil.geo, PI = Math.PI, TAU = PI * 2, cos = Math.cos, sin = Math.sin;
+
+// everything is laid out in a 900×240 design box and scaled by u, so phones get the same drawing smaller
+const unit = (W, H) => Math.min(W / 900, H / 240);
+const wd = (u, v) => Math.max(1, v * u);
+
+// draw `half` (right-hand side, origin at centre) then its mirror image
+const mirror = (g, W, half) => {
+  const cx = W / 2;
+  Sigil.seed(5); half(cx);
+  g.save(); g.translate(2 * cx, 0); g.scale(-1, 1); Sigil.seed(5); half(cx); g.restore();
+};
+
+const leaf = (g, x, y, a, len, w) => G.needle(g, x, y, x + cos(a) * len, y + sin(a) * len, w, 0.5, 0.15);
+
+// petals around a point: a small bloom
+const bloom = (g, x, y, r, u) => {
+  for (let i = 0; i < 6; i++) leaf(g, x, y, (i / 6) * TAU + 0.3, r, wd(u, r * 0.2));
+  for (let i = 0; i < 5; i++) leaf(g, x, y, (i / 5) * TAU, r * 0.55, wd(u, r * 0.13));
+  G.star(g, x, y, r * 0.3, r * 0.3, wd(u, 1.2));
+};
+
+// a stem running right from (x0,y0) with a sine sway and a curl at the end; returns its points
+const stem = (g, x0, y0, L, A, ph, k, curl, side, u, w) => {
+  const pts = [];
+  for (let i = 0; i <= 70; i++) {
+    const t = i / 70;
+    pts.push([x0 + t * L, y0 + A * sin(t * k * PI + ph) * sin(Math.min(1, t * 3) * PI / 2) * (1 - t * 0.2)]);
+  }
+  const [ex, ey] = pts[pts.length - 1];
+  const a0 = side > 0 ? -PI / 2 : PI / 2, ccy = side > 0 ? ey + curl : ey - curl;
+  for (let j = 1; j <= 28; j++) {
+    const a = a0 + side * j * 0.27, r = curl * (1 - j / 30);
+    pts.push([ex + r * cos(a), ccy + r * sin(a)]);
+  }
+  G.ribbon(g, pts, w, (t) => 0.3 + 0.7 * Math.pow(1 - t, 0.7));
+  return pts;
+};
+
+const V = [
+  // A: blade, small centre star, one curl up and one down each side
+  { n: 'blade — hairline, centre star, one curl each way', f(g, W, H) {
+      const u = unit(W, H), cy = H / 2;
+      mirror(g, W, (cx) => {
+        G.needle(g, cx + 18 * u, cy, cx + 430 * u, cy, wd(u, 1.4), 0.08, 0.2);
+        G.vine(g, cx + 60 * u, cy, -0.35, 230 * u, wd(u, 1.6), -1, { thorns: false, curl: 0.16 });
+        G.vine(g, cx + 60 * u, cy, 0.35, 230 * u, wd(u, 1.6), 1, { thorns: false, curl: 0.16 });
+        G.star(g, cx + 420 * u, cy, 8 * u, 18 * u, wd(u, 1.2));
+      });
+      const cx = W / 2;
+      G.star(g, cx, cy, 16 * u, 40 * u, wd(u, 2));
+      return [cx, cy];
+    } },
+
+  // B: one wavy stem per side, a few leaves, curled end, bloom in the middle
+  { n: 'stem — one wavy stem, few leaves, centre bloom', f(g, W, H) {
+      const u = unit(W, H), cy = H / 2;
+      mirror(g, W, (cx) => {
+        const pts = stem(g, cx + 14 * u, cy, 410 * u, 26 * u, 0, 3.2, 14 * u, -1, u, wd(u, 1.5));
+        [12, 22, 32, 42, 52].forEach((i, n) => {
+          const p = pts[i], q = pts[i + 1], a = Math.atan2(q[1] - p[1], q[0] - p[0]), sd = n % 2 ? 1 : -1;
+          leaf(g, p[0], p[1], a + sd * 1.0, 12 * u, wd(u, 2.4));
+        });
+      });
+      bloom(g, W / 2, cy, 17 * u, u);
+      return [W / 2, cy];
+    } },
+
+  // C: hairline, centre ring, two thorn vines each side
+  { n: 'ring — hairline, centre ring, two thorn vines per side', f(g, W, H) {
+      const u = unit(W, H), cy = H / 2;
+      mirror(g, W, (cx) => {
+        G.needle(g, cx + 30 * u, cy, cx + 430 * u, cy, wd(u, 1.2), 0.08, 0.2);
+        G.vine(g, cx + 70 * u, cy, -0.4, 150 * u, wd(u, 1.6), -1);
+        G.vine(g, cx + 70 * u, cy, 0.4, 150 * u, wd(u, 1.6), 1);
+        G.star(g, cx + 420 * u, cy, 7 * u, 14 * u, wd(u, 1.1));
+      });
+      const cx = W / 2;
+      G.crescent(g, cx, cy, 22 * u, 0, PI, wd(u, 2)); G.crescent(g, cx, cy, 22 * u, PI, TAU, wd(u, 2));
+      G.star(g, cx, cy, 9 * u, 9 * u, wd(u, 1.4));
+      return [cx, cy];
+    } },
+
+  // D: hairline with a small diamond and thorn tips at both ends
+  { n: 'diamond — hairline, small diamond, tips', f(g, W, H) {
+      const u = unit(W, H), cy = H / 2;
+      mirror(g, W, (cx) => {
+        G.needle(g, cx + 16 * u, cy, cx + 440 * u, cy, wd(u, 1.1), 0.05, 0.2);
+        G.star(g, cx + 430 * u, cy, 9 * u, 18 * u, wd(u, 1.2));
+      });
+      const cx = W / 2;
+      G.star(g, cx, cy, 20 * u, 20 * u, wd(u, 1.8));
+      G.crescent(g, cx, cy, 11 * u, 0, TAU, wd(u, 1.1));
+      return [cx, cy];
+    } },
+];
+
+const list = document.getElementById('list');
+const mk = (i, narrow) => {
+  const id = `c${i}${narrow ? 'n' : ''}`;
+  const d = document.createElement('div'); d.className = 'v' + (narrow ? ' narrow' : '');
+  d.innerHTML = `<div class="tag"><b>${String.fromCharCode(65 + i)}${narrow ? ' · phone' : ''}</b>${V[i].n}</div><canvas id="${id}"></canvas>`;
+  list.appendChild(d); return id;
+};
+const ids = V.map((_, i) => mk(i, false));
+V.forEach((_, i) => ids.push(mk(i, true)));
+
+document.fonts.ready.then(() => ids.forEach((id, k) => {
+  const i = k % V.length, name = 'dv' + id;
+  Sigil.compose[name] = (g, W, H) => V[i].f(g, W, H);
+  const live = i === 2; // C: grows out from the centre, loops, embers flicker, cursor repels dots
+  const t0 = performance.now();
+  Sigil.run({ canvas: '#' + id, mode: 'braille', compose: name, intro: live ? 'grow' : 'radial', cell: () => [2, 4], lens: live ? 'repel' : 'none', lensR: 90, base: 0.95, flicker: live ? 5 : 0, maxDpr: 2,
+    reveal: live ? () => { const t = (performance.now() - t0) % 11000; // grow 4s, hold, withdraw 1.4s
+      return t < 4000 ? 1 - Math.pow(1 - t / 4000, 2) : t < 9400 ? 1 : 1 - Math.pow((t - 9400) / 1600, 1.5); } : () => 1 });
+}));
+</script>
+</body>
+</html>

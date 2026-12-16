@@ -301,7 +301,7 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const FONT = o.font || '"JetBrains Mono", "Apple Braille", "Segoe UI Symbol", monospace';
     const ink = o.ink || '#e9e6f2';
-    let W, H, cw, ch, dpr, C, layer, tint = [], active = [], thresh;
+    let W, H, cw, ch, dpr, C, layer, tint = [], active = [], thresh, gd, gmax = 1;
     let mx = -1e4, my = -1e4, start = 0, last = 0, onScreen = true;
     const flicker = new Map(), embers = [];
 
@@ -326,6 +326,32 @@
       return c;
     }
 
+    // 'grow' intro: each cell's distance along the drawn strokes from the origin (cells hop small gaps),
+    // so the reveal crawls up the hairline and out along every vine, tip last.
+    function growth() {
+      const d = new Float32Array(C.chars.length).fill(Infinity), R = 3;
+      const X = (k) => (k % C.cols) * cw + cw / 2, Y = (k) => Math.floor(k / C.cols) * ch + ch / 2;
+      const [ox, oy] = C.origin, byPos = new Map(active.map((k) => [k, 1]));
+      let q = [];
+      for (const k of active) { const e = Math.hypot(X(k) - ox, Y(k) - oy); if (e < 4 * cw) { d[k] = e; q.push(k); } }
+      while (q.length) {
+        const nq = [];
+        for (const k of q) {
+          const cx = k % C.cols, cy = (k / C.cols) | 0;
+          for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+            const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= C.cols) continue;
+            const j = y * C.cols + x; if (!byPos.has(j)) continue;
+            const nd = d[k] + Math.hypot(dx * cw, dy * ch);
+            if (nd < d[j]) { d[j] = nd; nq.push(j); }
+          }
+        }
+        q = nq;
+      }
+      gmax = 1;
+      for (const k of active) { if (d[k] === Infinity) d[k] = Math.hypot(X(k) - ox, Y(k) - oy); gmax = Math.max(gmax, d[k]); }
+      return d;
+    }
+
     function build() {
       const r = canvas.getBoundingClientRect();
       W = r.width; H = r.height;
@@ -336,6 +362,7 @@
       active = [];
       for (let k = 0; k < C.chars.length; k++) if (C.chars[k] && C.vals[k] > 0.1) active.push(k);
       thresh = new Float32Array(C.chars.length).map(() => Math.random());
+      gd = o.intro === 'grow' ? growth() : null;
       layer = paint(ink);
       tint = o.aberration ? [paint('#ff2a4a'), paint('#2affea')] : [];
       canvas.width = W * dpr; canvas.height = H * dpr;
@@ -437,7 +464,16 @@
 
       if (intro < 1) {
         const mode = o.intro || 'radial';
-        if (mode === 'decode') {
+        if (mode === 'grow') {
+          const front = intro * (gmax + 60), tail = 70;
+          for (const k of active) {
+            const behind = front - gd[k];
+            if (behind < 0) { ctx.clearRect((k % C.cols) * cw, ((k / C.cols) | 0) * ch, cw, ch); continue; }
+            // just behind the tip the stroke is still thin and patchy; it fills in as the tip moves on
+            if (behind < tail && thresh[k] > behind / tail) ctx.clearRect((k % C.cols) * cw, ((k / C.cols) | 0) * ch, cw, ch);
+            else if (behind < 14) { ctx.fillStyle = '#fff'; ctx.fillRect((k % C.cols) * cw + cw / 2 - 1.5, ((k / C.cols) | 0) * ch + ch / 2 - 1.5, 3, 3); } // the growing tip glows
+          }
+        } else if (mode === 'decode') {
           for (const k of active) if (thresh[k] > intro) glyph(k, pick(GLITCH), 0.5);
         } else if (mode === 'scan') {
           const yb = intro * H;
