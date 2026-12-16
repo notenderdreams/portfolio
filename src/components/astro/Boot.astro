@@ -1,9 +1,6 @@
 ---
 import '../../styles/boot.css';
 
-const TRACK_CHARS = 26;
-const EQUALS_STRING = '='.repeat(TRACK_CHARS + 2);
-
 const ASCII_ART = [
   '                __                 __         ',
   '   ____  ____  / /____  ____  ____/ /__  _____',
@@ -21,72 +18,148 @@ const ASCII_ART = [
   <div class="simple-loader-content">
     <div class="loader-ascii-wrapper">
       <pre class="loader-ascii-art loader-ascii-chrome" aria-hidden="true">{ASCII_ART}</pre>
-      <pre class="loader-ascii-art loader-ascii-colorful" aria-hidden="true">{ASCII_ART}</pre>
     </div>
-    <div class="simple-loader-row">
-      <span class="simple-loader-label">loading</span>
-      <span class="cargo-bar-container">
-        <span class="cargo-bracket-edge">[</span>
-        <span class="cargo-track">
-          <span class="cargo-equals-stream" aria-hidden="true">{EQUALS_STRING}</span>
-          <span class="cargo-arrow-glide" aria-hidden="true">&gt;</span>
-        </span>
-        <span class="cargo-bracket-edge">]</span>
-      </span>
-    </div>
+    <pre class="nour-log" aria-hidden="true"></pre>
   </div>
 </aside>
 
-<!-- Runs synchronously before first paint of the page body: no framework, no GSAP. -->
-<script is:inline define:vars={{ TRACK_CHARS }}>
+<!-- Runs synchronously before first paint of the page body: no framework, no GSAP.
+     Replays `nour build` terminal output (nour-cli/progress.c) over the site's own files. -->
+<script is:inline>
   (() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);
 
     const boot = document.getElementById('kernel-boot');
-    const content = boot.querySelector('.simple-loader-content');
-    const row = boot.querySelector('.simple-loader-row');
-    const equals = boot.querySelector('.cargo-equals-stream');
-    const arrow = boot.querySelector('.cargo-arrow-glide');
-    const DURATION = 1850;
-    const max = TRACK_CHARS - 1;
-
+    const log = boot.querySelector('.nour-log');
     document.body.style.overflow = 'hidden';
-    equals.style.width = '0ch';
-    arrow.style.transform = 'translate3d(0ch, 0, 0)';
-    arrow.style.opacity = '1';
+
+    // [target, file, relative compile cost]; three workers take them in order
+    const FILES = [
+      ['layout', 'Header.tsx', 26], ['layout', 'Footer.tsx', 18], ['layout', 'FilmGrain.tsx', 12],
+      ['layout', 'CursorFollower.tsx', 22], ['hero', 'TopThoughts.tsx', 20], ['hero', 'FlankThoughts.tsx', 24],
+      ['hero', 'DoodleIcon.tsx', 11], ['sections', 'CreativeWorkbench.tsx', 42], ['sections', 'AboutSection.tsx', 30],
+      ['sections', 'OriginSection.tsx', 38], ['sections', 'SelectedWorks.tsx', 26], ['sections', 'ToolboxSection.tsx', 28],
+      ['sections', 'ContactSection.tsx', 15],
+    ];
+    const CACHED = ['data', 4]; // src/data: thoughts, projects, toolbox, metadata
+    const COMPILE_MS = 1350, ACTION = ['bundle', 220], WORKERS = 3;
+
+    // Schedule on three workers, then scale so the compile phase lasts COMPILE_MS
+    const free = Array(WORKERS).fill(0);
+    const jobs = FILES.map(([target, file, cost]) => {
+      const w = free.indexOf(Math.min(...free));
+      const job = { target, file, start: free[w], end: free[w] + cost };
+      free[w] = job.end;
+      return job;
+    });
+    const scale = COMPILE_MS / Math.max(...free);
+    for (const j of jobs) { j.start *= scale; j.end *= scale; }
+    const targets = [...new Set(FILES.map((f) => f[0]))].map((name) => {
+      const own = jobs.filter((j) => j.target === name);
+      return { name, n: own.length, end: Math.max(...own.map((j) => j.end)) };
+    });
+    const actionEnd = COMPILE_MS + ACTION[1];
+    const DONE = actionEnd + 120;
+
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const span = (cls, s) => `<span class="${cls}">${esc(s)}</span>`;
+    const sec = (ms) => (ms / 1000).toFixed(1) + 's';
+    const TW = Math.max(...FILES.map((f) => f[0].length));
+    const PW = Math.max(...FILES.map((f) => f[1].length));
+
+    // Status lines that stay, in the order they happened (as progress.c prints them). [key, at, html]
+    const committed = [
+      ['cached', 0, span('dim', `  cached    ${CACHED[0].padEnd(16)} ${CACHED[1]} reused`)],
+      ...targets.map((t, i) => [
+        'ok:' + t.name,
+        t.end,
+        `  ${span('ok', 'ok')}        ${t.name.padEnd(16)} ${span('dim', `${t.n} compiled, 0 reused (${sec(t.end - (i ? targets[i - 1].end : 0))})`)}`,
+      ]),
+      // same key as the running line, so it settles in place
+      ['act', actionEnd, `  ${span('ok', '▸')} ${ACTION[0].padEnd(18)} ${span('dim', sec(ACTION[1]))}`],
+    ];
+
+    function lines(t) {
+      const out = committed.filter((c) => c[1] <= t).map(([k, , html]) => [k, html]);
+      if (t < COMPILE_MS) {
+        const running = jobs.filter((j) => j.start <= t && t < j.end);
+        const done = jobs.filter((j) => j.end <= t).length;
+        out.push(['compiling', `  ${span('bold', 'compiling'.padEnd(16))} ${span('dim', `${done}/${jobs.length}  ${sec(t)}`)}`]);
+        running.forEach((j, i) => {
+          const tree = i + 1 === running.length ? '└─' : '├─';
+          out.push(['f:' + j.file, `    ${span('dim', `${tree} ${j.target.padEnd(TW)}`)}  ${esc(j.file.padEnd(PW))}  ${span('dim', sec(t - j.start))}`]);
+        });
+      } else if (t < actionEnd) {
+        out.push(['act', span('dim', `  ▸ ${ACTION[0].padEnd(18)} running`)]);
+      }
+      if (t >= DONE) {
+        out.push(['gap', ''], ['built', `${span('bold', `Built in ${sec(DONE)}`)} ${span('dim', `(${targets.length + 1} targets, ${jobs.length} compiled, ${CACHED[1]} reused, 0 warnings)`)}`]);
+      }
+      return out;
+    }
+
+    // Keyed lines: new ones fade in, gone ones fade out, the rest glide to their new row (FLIP)
+    const nodes = new Map();
+    let shape = '';
+    function render(t) {
+      const next = lines(t);
+      const keys = next.map((l) => l[0]).join('|');
+      const moved = keys !== shape;
+      shape = keys;
+      const first = new Map();
+      if (moved) for (const [k, n] of nodes) first.set(k, n.offsetTop);
+
+      const keep = new Set(next.map((l) => l[0]));
+      for (const [k, n] of nodes) {
+        if (keep.has(k)) continue;
+        nodes.delete(k);
+        n.style.top = first.get(k) + 'px';
+        n.className = 'ln is-leaving';
+        log.appendChild(n);
+        setTimeout(() => n.remove(), 260);
+      }
+
+      next.forEach(([k, html], i) => {
+        let n = nodes.get(k);
+        if (!n) {
+          n = document.createElement('div');
+          n.className = 'ln is-entering';
+          n.addEventListener('animationend', () => n.classList.remove('is-entering'), { once: true });
+          nodes.set(k, n);
+        }
+        if (n.dataset.html !== html) n.innerHTML = n.dataset.html = html;
+        if (log.children[i] !== n) log.insertBefore(n, log.children[i] || null);
+      });
+
+      if (!moved) return;
+      for (const [k, top] of first) {
+        const n = nodes.get(k);
+        const dy = n ? top - n.offsetTop : 0;
+        if (!dy) continue;
+        n.style.transition = 'none';
+        n.style.transform = `translate3d(0, ${dy}px, 0)`;
+        n.offsetTop; // commit the start position before animating back
+        n.style.transition = '';
+        n.style.transform = '';
+      }
+    }
 
     const start = performance.now();
     const tick = (now) => {
-      const p = Math.min((now - start) / DURATION, 1);
-      if (p >= 0.995) {
-        equals.style.width = TRACK_CHARS + 'ch';
-        arrow.style.transform = 'translate3d(' + max + 'ch, 0, 0)';
-        arrow.style.opacity = '0';
-      } else {
-        equals.style.width = p * max + 'ch';
-        arrow.style.transform = 'translate3d(' + p * max + 'ch, 0, 0)';
-      }
-      if (p < 1) return requestAnimationFrame(tick);
+      const t = now - start;
+      render(Math.min(t, DONE));
+      if (t < DONE) return requestAnimationFrame(tick);
       finish();
     };
 
     const finish = () => {
-      boot.querySelector('.loader-ascii-chrome').classList.add('is-dimmed');
-      boot.querySelector('.loader-ascii-colorful').classList.add('is-active');
-      const done = document.createElement('div');
-      done.className = 'cargo-finished-line';
-      done.innerHTML =
-        '<span class="cargo-finished-tag">Finished</span>' +
-        '<span class="cargo-finished-details">`notenderdreams` portfolio [optimized] in 1.85s</span>';
-      content.replaceChild(done, row);
-
       setTimeout(() => {
         boot.classList.add('is-exiting');
         document.body.style.overflow = '';
         document.getElementById('home')?.classList.add('is-active');
         setTimeout(() => boot.remove(), 850);
-      }, 520);
+      }, 310);
     };
 
     requestAnimationFrame(tick);

@@ -329,26 +329,30 @@
     // 'grow' intro: each cell's distance along the drawn strokes from the origin (cells hop small gaps),
     // so the reveal crawls up the hairline and out along every vine, tip last.
     function growth() {
-      const d = new Float32Array(C.chars.length).fill(Infinity), R = 3;
+      const d = new Float64Array(C.chars.length).fill(Infinity), R = 3;
       const X = (k) => (k % C.cols) * cw + cw / 2, Y = (k) => Math.floor(k / C.cols) * ch + ch / 2;
-      const [ox, oy] = C.origin, byPos = new Map(active.map((k) => [k, 1]));
-      let q = [];
-      for (const k of active) { const e = Math.hypot(X(k) - ox, Y(k) - oy); if (e < 4 * cw) { d[k] = e; q.push(k); } }
-      while (q.length) {
-        const nq = [];
-        for (const k of q) {
-          const cx = k % C.cols, cy = (k / C.cols) | 0;
-          for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-            const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= C.cols) continue;
-            const j = y * C.cols + x; if (!byPos.has(j)) continue;
-            const nd = d[k] + Math.hypot(dx * cw, dy * ch);
-            if (nd < d[j]) { d[j] = nd; nq.push(j); }
-          }
+      // compose() may return one origin [x, y] or several [[x, y], ...]: growth then starts from all of them
+      const origins = Array.isArray(C.origin[0]) ? C.origin : [C.origin], byPos = new Map(active.map((k) => [k, 1]));
+      const near = (k) => Math.min(...origins.map(([ox, oy]) => Math.hypot(X(k) - ox, Y(k) - oy)));
+      // Dijkstra with a binary heap of [dist, cell]; each cell is settled once
+      const heap = [];
+      const push = (v) => { heap.push(v); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+      const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+      for (const k of active) { const e = near(k); if (e < 4 * cw) { d[k] = e; push([e, k]); } }
+      while (heap.length) {
+        const [dk, k] = pop();
+        if (dk > d[k]) continue;
+        const cx = k % C.cols, cy = (k / C.cols) | 0;
+        for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+          if (!dx && !dy) continue;
+          const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= C.cols) continue;
+          const j = y * C.cols + x; if (!byPos.has(j)) continue;
+          const nd = dk + Math.hypot(dx * cw, dy * ch);
+          if (nd < d[j]) { d[j] = nd; push([nd, j]); }
         }
-        q = nq;
       }
       gmax = 1;
-      for (const k of active) { if (d[k] === Infinity) d[k] = Math.hypot(X(k) - ox, Y(k) - oy); gmax = Math.max(gmax, d[k]); }
+      for (const k of active) { if (d[k] === Infinity) d[k] = near(k); gmax = Math.max(gmax, d[k]); }
       return d;
     }
 

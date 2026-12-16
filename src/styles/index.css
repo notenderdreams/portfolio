@@ -731,11 +731,15 @@ a:hover {
   height: auto;
 }
 
+.signature-image-base {
+  filter: brightness(1.35) contrast(1.05);
+}
+
 .signature-image-glow {
   position: absolute;
   inset: 0;
-  opacity: 0.15;
-  filter: blur(0.3rem);
+  opacity: 0.3;
+  filter: blur(0.3rem) brightness(1.4);
   animation: glowPulse 7s ease-in-out infinite;
 }
 
@@ -2898,7 +2902,7 @@ main {
 }
 
 /* ==========================================================================
-   Retro Nokia LCD Screen Component (Full Width, No Outer Shell, Deep Inset Shadow)
+   Connect screen: dot-matrix hands + text on the page's own dark, corner brackets
    ========================================================================== */
 
 .contact-section {
@@ -2907,7 +2911,7 @@ main {
   overflow-x: clip;
 }
 
-.contact-nokia-wrap {
+.contact-connect-wrap {
   width: 100vw;
   position: relative;
   left: 50%;
@@ -2919,143 +2923,52 @@ main {
   box-sizing: border-box;
 }
 
-.nokia-screen-display {
+.connect-screen {
   position: relative;
   width: 100%;
   aspect-ratio: 24 / 9;
   min-height: clamp(15rem, 30vw, 26rem);
-  border-radius: clamp(1rem, 2.5vw, 1.8rem);
-  overflow: hidden;
-  background-color: #8ba346;
-  border: 1px solid rgba(0, 0, 0, 0.45);
-  box-shadow:
-    inset 0 8px 26px rgba(0, 0, 0, 0.78),
-    inset 0 2px 6px rgba(0, 0, 0, 0.95),
-    inset 0 -4px 14px rgba(0, 0, 0, 0.45),
-    inset 4px 0 10px rgba(0, 0, 0, 0.35),
-    inset -4px 0 10px rgba(0, 0, 0, 0.35);
   user-select: none;
   cursor: pointer;
   outline: none;
-  transition: filter 0.3s ease;
 }
 
-.nokia-screen-display:hover {
-  filter: brightness(1.02);
-}
-
-.nokia-canvas {
+.connect-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  filter: contrast(1.08) saturate(1.04);
+  /* soft bloom on the glyphs */
+  filter: drop-shadow(0 0 5px rgba(244, 241, 255, 0.28));
 }
 
-/* Authentic Nokia LCD Status Bar (Top) */
-.nokia-status-bar {
+/* the line under the hands: 'have an idea?' swaps to 'lets connect' */
+.connect-text {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: clamp(0.55rem, 1.4vw, 1rem) clamp(0.9rem, 2.5vw, 2rem);
+  left: 50%;
+  top: var(--ring-bottom, 46%);
+  transform: translateX(-50%);
+  width: min(92%, 40rem);
+  text-align: center;
   pointer-events: none;
 }
-
-.nokia-signal-meter {
-  display: flex;
-  align-items: flex-end;
-  gap: 2.5px;
-  height: 0.85rem;
-}
-
-.nokia-bar {
-  display: block;
-  width: 3px;
-  background: #161d0e;
-}
-.nokia-bar.bar-1 { height: 35%; }
-.nokia-bar.bar-2 { height: 55%; }
-.nokia-bar.bar-3 { height: 75%; }
-.nokia-bar.bar-4 { height: 100%; }
-
-.nokia-carrier {
-  margin-left: 0.5rem;
+.connect-line {
+  margin: 0;
+  display: inline-block;
+  text-align: left;
   font-family: var(--font-mono);
-  font-size: clamp(0.58rem, 1.1vw, 0.78rem);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #161d0e;
-  line-height: 1;
+  font-size: clamp(4px, 0.62vw, 9px);
+  line-height: 1.05;
+  white-space: pre;
+  color: #f4f1ff;
+  text-shadow: 0 0 10px rgba(244, 241, 255, 0.35);
+  transition: opacity 0.28s ease;
 }
-
-.nokia-battery-meter {
-  display: flex;
-  align-items: center;
-}
-
-.nokia-battery-body {
-  display: flex;
-  align-items: center;
-  gap: 1.5px;
-  padding: 1.5px;
-  border: 1.5px solid #161d0e;
-  border-radius: 1.5px;
-  height: 0.72rem;
-}
-
-.nokia-bat-fill {
-  display: block;
-  width: 3px;
-  height: 100%;
-  background: #161d0e;
-}
-
-.nokia-battery-tip {
-  display: block;
-  width: 2px;
-  height: 4px;
-  background: #161d0e;
-  border-radius: 0 1px 1px 0;
-}
-
-/* Authentic CRT / LCD Horizontal Matrix Scanlines */
-.nokia-screen-scanlines {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.08) 0px,
-    rgba(0, 0, 0, 0.08) 1px,
-    transparent 1px,
-    transparent 2px
-  );
-  opacity: 0.72;
-  mix-blend-mode: multiply;
-}
-
-/* Subtle Glass Glare Reflection */
-.nokia-screen-glare {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.05) 26%,
-    transparent 50%
-  );
-  border-radius: inherit;
+@media (max-width: 700px) { .connect-line { font-size: 1.85vw; } }
+.connect-line.is-swap { opacity: 0; }
+@media (max-width: 700px) {
+  .connect-screen { aspect-ratio: 5 / 6; min-height: 0; }
 }
 
 /* ==========================================================================
@@ -4109,4 +4022,165 @@ main {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* ==========================================================================
+   Retro Nokia LCD Screen Component (Full Width, No Outer Shell, Deep Inset Shadow)
+   ========================================================================== */
+
+.contact-section {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+}
+
+.contact-nokia-wrap {
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  margin-top: clamp(1.8rem, 3.5vw, 2.8rem);
+  padding: 0 clamp(0.8rem, 2.5vw, 2.5rem);
+  box-sizing: border-box;
+}
+
+.nokia-screen-display {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 24 / 9;
+  min-height: clamp(15rem, 30vw, 26rem);
+  border-radius: clamp(1rem, 2.5vw, 1.8rem);
+  overflow: hidden;
+  background-color: #8ba346;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 8px 26px rgba(0, 0, 0, 0.78),
+    inset 0 2px 6px rgba(0, 0, 0, 0.95),
+    inset 0 -4px 14px rgba(0, 0, 0, 0.45),
+    inset 4px 0 10px rgba(0, 0, 0, 0.35),
+    inset -4px 0 10px rgba(0, 0, 0, 0.35);
+  user-select: none;
+  cursor: pointer;
+  outline: none;
+  transition: filter 0.3s ease;
+}
+
+.nokia-screen-display:hover {
+  filter: brightness(1.02);
+}
+
+.nokia-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: contrast(1.08) saturate(1.04);
+}
+
+/* Authentic Nokia LCD Status Bar (Top) */
+.nokia-status-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(0.55rem, 1.4vw, 1rem) clamp(0.9rem, 2.5vw, 2rem);
+  pointer-events: none;
+}
+
+.nokia-signal-meter {
+  display: flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 0.85rem;
+}
+
+.nokia-bar {
+  display: block;
+  width: 3px;
+  background: #161d0e;
+}
+.nokia-bar.bar-1 { height: 35%; }
+.nokia-bar.bar-2 { height: 55%; }
+.nokia-bar.bar-3 { height: 75%; }
+.nokia-bar.bar-4 { height: 100%; }
+
+.nokia-carrier {
+  margin-left: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 1.1vw, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #161d0e;
+  line-height: 1;
+}
+
+.nokia-battery-meter {
+  display: flex;
+  align-items: center;
+}
+
+.nokia-battery-body {
+  display: flex;
+  align-items: center;
+  gap: 1.5px;
+  padding: 1.5px;
+  border: 1.5px solid #161d0e;
+  border-radius: 1.5px;
+  height: 0.72rem;
+}
+
+.nokia-bat-fill {
+  display: block;
+  width: 3px;
+  height: 100%;
+  background: #161d0e;
+}
+
+.nokia-battery-tip {
+  display: block;
+  width: 2px;
+  height: 4px;
+  background: #161d0e;
+  border-radius: 0 1px 1px 0;
+}
+
+/* Authentic CRT / LCD Horizontal Matrix Scanlines */
+.nokia-screen-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.08) 0px,
+    rgba(0, 0, 0, 0.08) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  opacity: 0.72;
+  mix-blend-mode: multiply;
+}
+
+/* Subtle Glass Glare Reflection */
+.nokia-screen-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.05) 26%,
+    transparent 50%
+  );
+  border-radius: inherit;
 }
