@@ -125,10 +125,12 @@ const bio = [
       return [cx, cy];
     };
     let t0 = 0;
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { t0 ||= performance.now() + 2300; o.disconnect(); } }).observe(sig);
+    // same trigger as the portrait render (the section being a bit in view), not the canvas, which pokes out above it
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { t0 ||= performance.now() + 500; o.disconnect(); } }, { threshold: 0.15 }).observe(sig.closest('.pm') ?? sig);
     document.fonts.ready.then(() => Sigil.run({
-      canvas: '#pm-sig', mode: 'braille', compose: 'corner', intro: 'radial', cell: () => [2, 4],
-      reveal: () => (/still/.test(location.search) ? 1 : t0 ? Math.max(0, Math.min(1, (performance.now() - t0) / 2000)) : 0),
+      canvas: '#pm-sig', mode: 'braille', compose: 'corner', intro: 'grow', cell: () => [2, 4],
+      // grows out from the knot along its own lines, like the closing ornament, while the portrait renders
+      reveal: () => (/still/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : t0 ? Math.max(0, Math.min(1, (performance.now() - t0) / 3600)) : 0),
       lens: 'repel', lensR: 110, base: 0.9, flicker: 5, maxDpr: 2,
     }));
   }
