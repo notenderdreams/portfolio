@@ -304,6 +304,8 @@
     let W, H, cw, ch, dpr, C, layer, tint = [], active = [], thresh, gd, gmax = 1;
     let mx = -1e4, my = -1e4, start = 0, last = 0, onScreen = true;
     const flicker = new Map(), embers = [];
+    // Keep the dot radius proportional to cell spacing so fine cells stay dotted, not merged.
+    const dotR = () => Math.min(Math.max(0.7, cw * 0.12), cw * 0.175);
 
     function paint(color) {
       const c = document.createElement('canvas');
@@ -314,8 +316,7 @@
       g.textBaseline = 'top';
       g.fillStyle = color;
       // Braille is drawn as dots directly: fallback braille fonts vary wildly in size.
-      // Keep the dot radius proportional to cell spacing so fine cells stay dotted, not merged.
-      const r = Math.min(Math.max(0.7, cw * 0.12), cw * 0.175);
+      const r = dotR();
       for (let k = 0; k < C.chars.length; k++) {
         if (!C.chars[k]) continue;
         const x = (k % C.cols) * cw, y = Math.floor(k / C.cols) * ch;
@@ -380,8 +381,16 @@
       const x = (k % C.cols) * cw, y = Math.floor(k / C.cols) * ch;
       if (clear) ctx.clearRect(x, y, cw, ch);
       ctx.globalAlpha = Math.max(0, Math.min(1, a));
-      ctx.fillStyle = '#f4f1ff';
-      ctx.fillText(c, x + ox, y + oy);
+      // Draw the original Braille as dots and render glitch replacements as text.
+      if (C.dots[k] && c === C.chars[k]) {
+        ctx.fillStyle = ink;
+        const r = dotR();
+        for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 4; dy++)
+          if (C.dots[k] & BIT[dx][dy]) ctx.fillRect(x + ((dx + 0.5) * cw) / 2 - r + ox, y + ((dy + 0.5) * ch) / 4 - r + oy, r * 2, r * 2);
+      } else {
+        ctx.fillStyle = '#f4f1ff';
+        ctx.fillText(c, x + ox, y + oy);
+      }
       ctx.globalAlpha = 1;
     }
 
@@ -455,8 +464,11 @@
           const k = cy * C.cols + cx, f = 1 - d, c = C.chars[k];
           if (o.lens === 'repel') {
             if (!c || C.vals[k] < 0.1) continue;
-            const push = f * f * 18;
-            glyph(k, c, 0.5 + f * 0.5, true, ((px - mx) / (d * R + 1)) * push, ((py - my) / (d * R + 1)) * push);
+            // smoothstep falloff to zero at the lens edge, matching base alpha where it meets
+            const ease = f * f * (3 - 2 * f);
+            const push = ease * 20;
+            const a = Math.min(1, base * Math.min(1, C.vals[k]) * (1 + 0.25 * ease));
+            glyph(k, c, a, true, ((px - mx) / (d * R + 1)) * push, ((py - my) / (d * R + 1)) * push);
           } else if (o.lens === 'reveal') {
             if (c && C.vals[k] > 0.1) glyph(k, c, C.vals[k] * f * 1.4, false);
           } else if (c && C.vals[k] > 0.1) {
@@ -470,13 +482,19 @@
       if (intro < 1) {
         const mode = o.intro || 'radial';
         if (mode === 'grow') {
-          const front = intro * (gmax + 60), tail = 70;
+          const ease = 1 - Math.pow(1 - intro, 3);
+          const front = ease * (gmax + 60), tail = 48;
           for (const k of active) {
             const behind = front - gd[k];
             if (behind < 0) { ctx.clearRect((k % C.cols) * cw, ((k / C.cols) | 0) * ch, cw, ch); continue; }
             // just behind the tip the stroke is still thin and patchy; it fills in as the tip moves on
             if (behind < tail && thresh[k] > behind / tail) ctx.clearRect((k % C.cols) * cw, ((k / C.cols) | 0) * ch, cw, ch);
-            else if (behind < 14) { ctx.fillStyle = '#fff'; ctx.fillRect((k % C.cols) * cw + cw / 2 - 1.5, ((k / C.cols) | 0) * ch + ch / 2 - 1.5, 3, 3); } // the growing tip glows
+            else if (behind < 10) {
+              ctx.fillStyle = '#fff';
+              ctx.beginPath();
+              ctx.arc((k % C.cols) * cw + cw / 2, ((k / C.cols) | 0) * ch + ch / 2, 1.6, 0, Math.PI * 2);
+              ctx.fill();
+            }
           }
         } else if (mode === 'decode') {
           for (const k of active) if (thresh[k] > intro) glyph(k, pick(GLITCH), 0.5);
@@ -511,7 +529,13 @@
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
       build();
       let rt = 0;
-      new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(build, 150); }).observe(canvas);
+      new ResizeObserver(() => {
+        clearTimeout(rt);
+        rt = setTimeout(() => {
+          build();
+          if (reduced) frame(performance.now());
+        }, 150);
+      }).observe(canvas);
       new IntersectionObserver(([e]) => (onScreen = e.isIntersecting)).observe(canvas);
       addEventListener('pointermove', (e) => {
         const r = canvas.getBoundingClientRect();

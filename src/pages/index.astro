@@ -105,6 +105,14 @@ const nearView = { rootMargin: '600px' };
       #home .frangipani-bg { bottom: -60vh; overflow: visible; }
       /* the stem keeps its width but fades out as it bends away */
       #frangipani-braille { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 58%, transparent 90%); mask-image: linear-gradient(to bottom, #000 0, #000 58%, transparent 90%); }
+      /* soften the braille behind the flower so the bloom reads first */
+      #home .frangipani-bg::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse 34% 22% at 50% 26%, rgba(5, 5, 7, 0.5) 0%, rgba(5, 5, 7, 0.22) 52%, transparent 78%);
+      }
       main { background-color: transparent; }
       #about.pm { background: transparent; }
       .about-ascii-wrap { position: relative; }
@@ -364,7 +372,7 @@ const nearView = { rootMargin: '600px' };
           // chrome: a hard vertical metal ramp clipped to the ink
           ix.globalCompositeOperation = 'source-in';
           const m = ix.createLinearGradient(0, 0, 0, H);
-          [[0, '#ffffff'], [0.38, '#e2e4ea'], [0.52, '#8a8e99'], [0.64, '#f4f5f8'], [1, '#a9adb7']]
+          [[0, '#ffffff'], [0.38, '#f0f1f5'], [0.52, '#b7bcc8'], [0.64, '#ffffff'], [1, '#c9cdd6']]
             .forEach(([o, c]) => m.addColorStop(o as number, c as string));
           ix.fillStyle = m;
           ix.fillRect(0, 0, W, H);
@@ -413,7 +421,7 @@ const nearView = { rootMargin: '600px' };
 
       function begin() {
         Sigil.run({
-          canvas: '#frangipani-braille', mode: 'braille', compose: 'frangipani', intro: 'radial', introMs: 2400,
+          canvas: '#frangipani-braille', mode: 'braille', compose: 'frangipani', intro: 'grow', introMs: 1600,
           lens: 'glitch', lensR: 120, base: 0.82, flicker: 6, breathe: true,
         });
         chromeBloom(performance.now());
