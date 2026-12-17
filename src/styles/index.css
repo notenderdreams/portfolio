@@ -3848,10 +3848,8 @@ main {
     --pad: clamp(1rem, 4.5vw, 1.5rem);
   }
   .site-header {
-    padding: 0.75rem clamp(1rem, 4vw, 1.5rem) 0.5rem;
-  }
-  .site-nav {
-    font-size: 0.68rem;
+    visibility: hidden;
+    pointer-events: none;
   }
   .hero-section {
     padding: 1rem 0 1.5rem;
