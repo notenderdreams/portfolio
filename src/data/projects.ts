@@ -10,7 +10,7 @@ export const projects: ProjectItem[] = [
     description: 'High-performance incremental build system written in C. Engineered for minimal overhead, fast dependency graph resolution, and low-level compilation workflows.',
     tags: ['C', 'Build System', 'Systems Programming'],
     category: 'Low-Level Systems',
-    githubUrl: 'https://github.com/notenderdreams/nour-prototype',
+    url: 'https://nour.enderdreams.me',
   },
   {
     id: 'voidcrate',
@@ -24,7 +24,7 @@ export const projects: ProjectItem[] = [
     description: 'High-performance Unreal Engine asset manager solving asset duplication, disk bloat, and cache optimization across large development pipelines.',
     tags: ['UE5', 'Tauri', 'Rust'],
     category: 'Asset Infrastructure',
-    githubUrl: 'https://github.com/notenderdreams/Voidcrate',
+    url: 'https://github.com/notenderdreams/Voidcrate',
     isPrototype: true,
     prototypeLabel: 'Early Prototype Build',
     prototypeImages: [
@@ -56,7 +56,7 @@ export const projects: ProjectItem[] = [
     description: 'Hybrid task manager and mind map engineered for AI workflows. Recursively decomposes complex objectives into persistent sub-tasks across autonomous sessions.',
     tags: ['Rust', 'Tauri', 'TypeScript', 'AI Workflows'],
     category: 'Task Management',
-    githubUrl: 'https://github.com/notenderdreams/rtqlate',
+    url: 'https://github.com/notenderdreams/rtqlate',
   },
   {
     id: 'ov1',
@@ -66,7 +66,7 @@ export const projects: ProjectItem[] = [
     description: 'AI-first slide editor. Slides are HTML; annotate elements on the canvas and the AI applies your notes as edit ops through the Claude Code CLI, no API keys.',
     tags: ['Rust', 'Tauri', 'React', 'MCP'],
     category: 'Slide Editor',
-    githubUrl: 'https://github.com/notenderdreams/OV1',
+    url: 'https://github.com/notenderdreams/OV1',
   },
   {
     id: 'cinnabar',
@@ -80,7 +80,7 @@ export const projects: ProjectItem[] = [
     description: 'Ultra-lightweight PDF reader (<10MB binary) and dual-page workspace with built-in AI assistance for querying selected passages directly.',
     tags: ['Rust', 'Tauri', 'AI Assistance'],
     category: 'PDF & Annotation Engine',
-    githubUrl: 'https://github.com/notenderdreams/Cinnabar',
+    url: 'https://github.com/notenderdreams/Cinnabar',
   },
 ];
 

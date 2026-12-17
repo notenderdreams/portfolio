@@ -9,7 +9,7 @@ const tiles: SmallProject[] = [
     name: p.title,
     blurb: p.description,
     lang: p.tags.slice(0, 3).join(', '),
-    url: p.githubUrl ?? '#work',
+    url: p.url ?? '#work',
     size: p.size,
   })),
   ...moreProjects,

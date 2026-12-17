@@ -28,7 +28,7 @@ export interface ProjectItem {
   description: string;
   tags: string[];
   category: string;
-  githubUrl?: string;
+  url?: string;
   size?: 'lg' | 'wide';
   isPrototype?: boolean;
   prototypeLabel?: string;

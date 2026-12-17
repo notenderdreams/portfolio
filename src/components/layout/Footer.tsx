@@ -142,12 +142,12 @@ export const Footer: React.FC = () => {
                 {projects.map((project) => (
                   <li key={project.id}>
                     <a
-                      href={project.githubUrl || '#work'}
-                      target={project.githubUrl ? '_blank' : undefined}
-                      rel={project.githubUrl ? 'noopener noreferrer' : undefined}
-                      className={project.githubUrl ? 'has-arrow' : undefined}
+                      href={project.url || '#work'}
+                      target={project.url ? '_blank' : undefined}
+                      rel={project.url ? 'noopener noreferrer' : undefined}
+                      className={project.url ? 'has-arrow' : undefined}
                     >
-                      {project.githubUrl && <span className="arrow-icon">↗</span>} {project.title.toUpperCase()}
+                      {project.url && <span className="arrow-icon">↗</span>} {project.title.toUpperCase()}
                     </a>
                   </li>
                 ))}
