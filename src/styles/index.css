@@ -120,6 +120,15 @@ body {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* On the #ccc hover surface, difference blending matches the project name's #08080c. */
+body:has(.bento-cell:hover) .follow-cursor-desktop {
+  color: #c4c4c0;
+}
+
+body:has(.bento-cell:hover) .follow-cursor-desktop .cursor-bracket {
+  color: inherit;
+}
+
 .follow-cursor-desktop .cursor-bracket:first-child {
   margin-right: 3px;
 }

@@ -201,7 +201,7 @@ export const ToolboxSection: React.FC = () => {
 
   return (
     <section ref={sectionRef} id="toolbox" className="section-spacer toolbox-section">
-      <SectionLabel label="--drawer inventory" />
+      <SectionLabel label="--toolbox" />
 
       <div className="container">
         {/* Languages Heading */}
