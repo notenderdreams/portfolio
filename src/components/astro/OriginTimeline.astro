@@ -37,7 +37,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 <style>
   .origin-timeline { position: relative; padding: clamp(1rem, 3vh, 2rem) 0 4rem; background: var(--bg, #050507); }
   .ot-wrap { max-width: min(76rem, 94vw); margin: 0 auto; padding: 0 clamp(1.5rem, 4vw, 3.5rem); }
-  .ot { position: relative; padding: 140px 0 330px; }
+  .ot { position: relative; padding: 64px 0 clamp(260px, 36vh, 330px); }
   .ot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 
   .ot-beats { position: relative; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 9rem; }
@@ -58,12 +58,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .ot-beat.lit h3 { text-shadow: 0 0 24px rgba(255, 255, 255, 0.2); }
 
   @media (max-width: 820px) {
-    .ot { padding: 120px 0 240px; }
-    .ot-beats { display: block; padding-left: 64px; }
+    .origin-timeline { padding-bottom: 2rem; }
+    .ot { padding: 48px 0 235px; }
+    .ot-beats { display: block; padding-left: 72px; }
     .ot-beat.l { text-align: left; }
     .ot-beat.l p { margin-left: 0; }
     .ot-beat.l, .ot-beat.r { transform: translateX(14px); }
-    .ot-beat { min-height: 0; padding-bottom: 14vh; }
+    .ot-beat { min-height: 0; padding-bottom: 10vh; }
+    .ot-beat.end { padding-bottom: 0; }
+    .ot-beat.lit { transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ot-beat { transition: none; }
@@ -79,7 +82,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   const tl = document.getElementById('ot')!;
   const beats = [...document.querySelectorAll<HTMLElement>('#ot-beats .ot-beat')];
   const mobile = () => matchMedia('(max-width: 820px)').matches;
-  const shot = /still|lit/.test(location.search);
+  const showFullTimeline = /still|lit/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // heading positions in canvas px (the canvas covers the timeline box)
   const beatY = () => {
@@ -90,33 +93,64 @@ const pad = (n: number) => String(n).padStart(2, '0');
   Sigil.compose.timeline = (g: CanvasRenderingContext2D, W: number) => {
     const { star, vine, crescent, sigil, ribbon, line, bloom, leaf, bud } = Sigil.geo;
     const m = mobile();
-    const x = m ? 26 : W / 2;
+    const x = m ? 38 : W / 2;
+    const flowerX = m ? W / 2 : x;
     const ys = beatY();
-    const crown = m ? 50 : 120;
+    const crown = m ? 42 : 86;
     const lastY = ys[ys.length - 1];
-    const flowerY = lastY + (m ? 120 : 220);
+    const flowerY = lastY + (m ? 200 : Math.min(220, Math.max(150, innerHeight * 0.24)));
 
     sigil(g, x, crown * 1.45, crown, 1);
-    const ph = Sigil.rnd() * 9;
-    ribbon(g, line(x, crown * 1.1, x, flowerY, 400), m ? 2.6 : 3.4, (t: number) => {
+    const y0 = crown * 1.1, ph = Sigil.rnd() * 9;
+    const stemProfile = (t: number) => {
       const tip = Math.min(1, t / 0.02, (1 - t) / 0.06);
       return tip * (0.55 + 0.25 * Math.sin(t * 90 + ph) * Math.sin(t * 23) + 0.3 * Math.pow(1 - t, 2));
-    });
+    };
+    if (m) {
+      // drop down past the last beat, sweep under the bloom and rise into its center
+      const bendY = lastY + 10;
+      const p = [[x, bendY], [x, flowerY + 100], [flowerX + 20, flowerY + 100], [flowerX, flowerY]];
+      const cubic = (q: number[][], t: number) => {
+        const u = 1 - t;
+        return [0, 1].map((k) =>
+          u * u * u * q[0][k] + 3 * u * u * t * q[1][k] + 3 * u * t * t * q[2][k] + t * t * t * q[3][k],
+        );
+      };
+      const pts: number[][] = [];
+      for (let i = 0; i <= 24; i++) pts.push([x, y0 + ((bendY - y0) * i) / 24]);
+      for (let i = 1; i <= 48; i++) pts.push(cubic(p, i / 48));
+      ribbon(g, pts, 2.2, stemProfile);
+
+      // a side branch forks off below and reaches out to the left
+      const start = cubic(p, 0.3);
+      const b = [start, [start[0], flowerY + 34], [44, flowerY + 58], [25, flowerY + 36]];
+      ribbon(g, Array.from({ length: 33 }, (_, i) => cubic(b, i / 32)), 1.9, (t: number) => 1 - 0.5 * t);
+      const mid = cubic(b, 0.5);
+      leaf(g, mid[0], mid[1], -45, 32, 1.8);
+      bud(g, b[3][0], b[3][1], -70, 0.46, 1.6);
+    } else {
+      ribbon(g, line(x, y0, x, flowerY, 400), 3.4, stemProfile);
+    }
 
     // a curved stalk out from the spine; returns its tip and a point a third of the way along
-    const stalk = (y: number, dir: number, L: number) => {
+    const stalk = (y: number, dir: number, L: number, w: number) => {
       const a = [x + dir * 4, y], c = [x + dir * L * 0.7, y + 6], e = [x + dir * L, y - L * 0.5];
       const q = (t: number) => [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * (1 - t) * t * c[k] + t * t * e[k]);
-      ribbon(g, Array.from({ length: 41 }, (_, i) => q(i / 40)), 1.4, (t: number) => 1 - 0.45 * t);
+      ribbon(g, Array.from({ length: 41 }, (_, i) => q(i / 40)), w, (t: number) => 1 - 0.45 * t);
       return [e, q(0.4)];
     };
     // the plumeria on the empty side matures down the story: bud → buds → small blooms
     const twig = (y: number, dir: number, stage: number) => {
-      const [[ex, ey], [mx, my]] = stalk(y, dir, 90 + stage * 12);
+      const L = m ? 14 + stage * 2.4 : 90 + stage * 12;
+      const [[ex, ey], [mx, my]] = stalk(y, dir, L, m ? 1.5 : 1.4);
       const out = (deg: number) => dir * deg;
-      if (stage >= 1) leaf(g, mx, my, out(130), 46 + stage * 8);
-      if (stage >= 4) leaf(g, mx + dir * 20, my - 8, out(40), 54);
-      if (stage < 3) {
+      if (stage >= 1) leaf(g, mx, my, out(130), m ? 16 + stage * 1.8 : 46 + stage * 8, m ? 1.8 : 2);
+      if (!m && stage >= 4) leaf(g, mx + dir * 20, my - 8, out(40), 54);
+      if (m) {
+        bud(g, ex, ey, out(28), stage >= 3 ? 0.6 : 0.48 + stage * 0.04, 1.8);
+        if (stage >= 1) bud(g, ex - dir * 4, ey - 4, out(50), 0.44, 1.6);
+        if (stage >= 2) bud(g, ex - dir * 5, ey + 4, out(10), 0.36, 1.6);
+      } else if (stage < 3) {
         bud(g, ex, ey, out(28), 0.8);
         if (stage >= 1) bud(g, ex + dir * 3, ey + 3, out(70), 0.68);
         if (stage >= 2) bud(g, ex - dir * 2, ey + 2, out(-14), 0.6);
@@ -130,36 +164,52 @@ const pad = (n: number) => String(n).padStart(2, '0');
       const toRight = m || i % 2 === 0;
       const dir = toRight ? 1 : -1;
       const last = i === ys.length - 1;
-      star(g, x, y, last ? 50 : 34, last ? 90 : 62, last ? 5 : 4.2);
-      vine(g, x + dir * 6, y + 4, toRight ? 0.12 : Math.PI - 0.12, m ? 40 : 84, m ? 3 : 4.4, toRight ? 1 : -1);
+      star(g, x, y, last ? (m ? 38 : 50) : m ? 24 : 34, last ? (m ? 64 : 90) : m ? 40 : 62, last ? (m ? 3.8 : 5) : m ? 2.8 : 4.2);
+      vine(g, x + dir * 6, y + 4, toRight ? 0.12 : Math.PI - 0.12, m ? 20 : 84, m ? 2.2 : 4.4, toRight ? 1 : -1);
       if (last) return;
-      if (m) bud(g, x + 9, y + 26, 34, 0.5, 1.6);
+      if (m) twig(y + 22, -1, i);
       else twig(y + 22, -dir, i);
       if (!m && i % 3 === 1) crescent(g, x, y + 10, 34, toRight ? Math.PI * 0.55 : -Math.PI * 0.45, toRight ? Math.PI * 1.45 : Math.PI * 0.45, 4.6);
     });
 
-    leaf(g, x - 20, flowerY + 6, -104, m ? 64 : 150, 2.2);
-    leaf(g, x + 20, flowerY + 12, 112, m ? 58 : 136, 2.2);
-    bloom(g, x, flowerY, m ? 0.42 : 0.92, -8, m ? 2 : 2.6);
+    if (m) {
+      leaf(g, flowerX - 14, flowerY + 4, -58, 56, 1.8);
+      leaf(g, flowerX + 14, flowerY + 6, 62, 62, 1.8);
+      bloom(g, flowerX, flowerY, 0.56, -8, 2.2);
+    } else {
+      leaf(g, x - 20, flowerY + 6, -104, 150, 2.2);
+      leaf(g, x + 20, flowerY + 12, 112, 136, 2.2);
+      bloom(g, x, flowerY, 0.92, -8, 2.6);
+    }
     return [x, 0];
   };
 
-  // progress = how far the 65% line of the viewport has travelled down the timeline
-  let progress = shot ? 1 : 0;
+  let progress = showFullTimeline ? 1 : 0;
   function onScroll() {
-    if (shot) return;
+    if (showFullTimeline) return;
     const r = tl.getBoundingClientRect();
-    progress = Math.min(1, Math.max(0, (innerHeight * 0.65 - r.top) / r.height));
-    const reach = progress * r.height;
-    beatY().forEach((y, i) => beats[i].classList.toggle('lit', y < reach + 20));
+    const ys = beatY();
+    const line = innerHeight * 0.65 - r.top;
+    const lastY = ys[ys.length - 1];
+    // Move the scan toward the bottom of the viewport after the last heading so
+    // the flower finishes as it comes into view.
+    const scanY = line + Math.min(Math.max(0, line - lastY), innerHeight * 0.25);
+    progress = Math.min(1, Math.max(0, scanY / Math.max(1, r.height)));
+    ys.forEach((y, i) => beats[i].classList.toggle('lit', y < line + 20));
   }
-  if (shot) beats.forEach((b) => { b.style.transition = 'none'; b.classList.add('lit'); });
+  if (showFullTimeline) beats.forEach((b) => { b.style.transition = 'none'; b.classList.add('lit'); });
   addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
+  addEventListener('resize', onScroll);
   onScroll();
 
   // build once fonts have settled, so beat positions are final
-  document.fonts.ready.then(() => Sigil.run({
-    canvas: '#ot-spine', mode: 'braille', compose: 'timeline', intro: 'scan',
-    reveal: () => progress, lens: 'glitch', lensR: 110, base: 0.8, flicker: 5, maxDpr: 1.5,
-  }));
+  document.fonts.ready.then(() => {
+    onScroll();
+    Sigil.run({
+      canvas: '#ot-spine', mode: 'braille', compose: 'timeline', intro: 'scan',
+      cell: (small: boolean) => (small ? [3.5, 7] : [7, 13]),
+      reveal: () => progress,
+      lens: 'glitch', lensR: 110, base: 0.8, flicker: 5, maxDpr: 2,
+    });
+  });
 </script>
