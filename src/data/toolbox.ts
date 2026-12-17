@@ -58,7 +58,7 @@ export const toolTableGroups: ToolTableGroup[] = [
       { name: 'Flask', slug: 'flask' },
       { name: 'Actix-web', slug: 'actix' },
       { name: 'Tailwind CSS', slug: 'tailwind' },
-      { name: 'Zustand', slug: 'zustand' },
+      { name: 'Astro', slug: 'astro' },
     ],
   },
   {
