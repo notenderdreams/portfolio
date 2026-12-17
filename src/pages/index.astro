@@ -108,7 +108,7 @@ const nearView = { rootMargin: '600px' };
       main { background-color: transparent; }
       #about.pm { background: transparent; }
       .about-ascii-wrap { position: relative; }
-      .is-still #about *, .is-still #toolbox * { opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; }
+      .is-still #about :not(.pm-color, .pm-status), .is-still #toolbox * { opacity: 1 !important; visibility: visible !important; transform: none !important; filter: none !important; }
 
       /* Drawer inventory in two columns: languages + creative suite on the left, the core
          dependencies table (unchanged) on the right. */
