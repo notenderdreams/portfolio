@@ -313,8 +313,9 @@
       g.font = `${ch - 1}px ${FONT}`;
       g.textBaseline = 'top';
       g.fillStyle = color;
-      // Braille is drawn as dots directly: fallback braille fonts vary wildly in size
-      const r = Math.max(0.7, cw * 0.12);
+      // Braille is drawn as dots directly: fallback braille fonts vary wildly in size.
+      // Keep the dot radius proportional to cell spacing so fine cells stay dotted, not merged.
+      const r = Math.min(Math.max(0.7, cw * 0.12), cw * 0.175);
       for (let k = 0; k < C.chars.length; k++) {
         if (!C.chars[k]) continue;
         const x = (k % C.cols) * cw, y = Math.floor(k / C.cols) * ch;
