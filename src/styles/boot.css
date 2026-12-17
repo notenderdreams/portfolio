@@ -59,6 +59,7 @@
   margin: 0 auto;
   font-family: 'JetBrains Mono', 'Geist Mono', monospace;
   font-size: clamp(0.42rem, 1.35vw, 0.76rem);
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: 0;
   font-variant-ligatures: none;
@@ -79,15 +80,16 @@
   color: #ffffff;
   background-image: linear-gradient(
     120deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0.28) 38%,
-    rgba(255, 255, 255, 0.62) 46%,
+    rgba(255, 255, 248, 0.66) 0%,
+    rgba(255, 255, 248, 0.66) 38%,
+    rgba(255, 255, 255, 0.86) 46%,
     #ffffff 50%,
-    rgba(255, 255, 255, 0.62) 54%,
-    rgba(255, 255, 255, 0.28) 62%,
-    rgba(255, 255, 255, 0.28) 100%
+    rgba(255, 255, 255, 0.86) 54%,
+    rgba(255, 255, 248, 0.66) 62%,
+    rgba(255, 255, 248, 0.66) 100%
   );
   background-size: 300% 100%;
+  -webkit-text-stroke: 0.45px rgba(255, 255, 255, 0.6);
   animation:
     ascii-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both,
     ascii-specular-sweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;

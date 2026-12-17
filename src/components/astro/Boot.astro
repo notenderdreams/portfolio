@@ -60,7 +60,7 @@ const ASCII_ART = [
       return { name, n: own.length, end: Math.max(...own.map((j) => j.end)) };
     });
     const actionEnd = COMPILE_MS + ACTION[1];
-    const DONE = actionEnd + 120;
+    const DONE = actionEnd + 30;
 
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const span = (cls, s) => `<span class="${cls}">${esc(s)}</span>`;
