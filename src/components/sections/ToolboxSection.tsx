@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { languages, toolTableGroups, creativeTools } from '../../data/toolbox';
@@ -7,7 +7,7 @@ import { SectionLabel } from '../common/SectionLabel';
 export const ToolboxSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 

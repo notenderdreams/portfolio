@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SectionLabel } from '../common/SectionLabel';
@@ -428,7 +428,7 @@ export const OriginSection: React.FC = () => {
   const [activeStoryIcon, setActiveStoryIcon] = useState(-1);
   const [isMusicTitleShown, setIsMusicTitleShown] = useState(false);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const section = sectionRef.current;
     const story = storyRef.current;
     const storyBackdrop = storyBackdropRef.current;
