@@ -140,7 +140,8 @@ const bio = [
     Sigil.compose.divider = (g: CanvasRenderingContext2D, W: number, H: number) => {
       const { needle, crescent, vine, star } = Sigil.geo;
       const u = Math.min(W / 900, H / 190 * 0.79), cy = H / 2, cx = W / 2, PI = Math.PI;
-      const wd = (v: number) => Math.max(1, v * u);
+      const minW = Math.max(0.6, (2 * W) / 1024);
+      const wd = (v: number) => Math.max(minW, v * u);
       const half = () => {
         Sigil.seed(5);
         needle(g, cx + 30 * u, cy, cx + 430 * u, cy, wd(1.2), 0.08, 0.2);
@@ -159,9 +160,10 @@ const bio = [
     // starts once the profile intro has mostly played; grows ~4s, then stays
     new IntersectionObserver(([e], o) => { if (e.isIntersecting) { g0 ||= performance.now() + 2800; o.disconnect(); } }).observe(ft);
     document.fonts.ready.then(() => Sigil.run({
-      canvas: '#pm-ft', mode: 'braille', compose: 'divider', intro: 'grow', cell: () => [2, 4],
+      canvas: '#pm-ft', mode: 'braille', compose: 'divider', intro: 'grow',
+      cell: () => { const cw = Math.max(0.5, (ft.clientWidth || 900) / 256); return [cw, cw * 2]; },
       reveal: () => (instant ? 1 : g0 ? Math.max(0, Math.min(1, (performance.now() - g0) / 4000)) : 0),
-      lens: 'repel', lensR: 90, base: 0.9, flicker: 5, maxDpr: 2,
+      lens: 'repel', lensR: 90, base: 0.9, flicker: 5, maxDpr: 3,
     }));
   }
 
