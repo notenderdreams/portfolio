@@ -84,6 +84,7 @@ export const toolTableGroups: ToolTableGroup[] = [
   {
     section: 'DevOps & Build Systems',
     tools: [
+      { name: 'Nour', slug: 'nour' },
       { name: 'Cargo', slug: 'cargo' },
       { name: 'Bun', slug: 'bun' },
       { name: 'Docker', slug: 'docker' },
@@ -91,7 +92,6 @@ export const toolTableGroups: ToolTableGroup[] = [
       { name: 'GitHub Actions', slug: 'githubactions' },
       { name: 'CMake', slug: 'cmake' },
       { name: 'Gradle', slug: 'gradle' },
-      { name: 'Maven', slug: 'maven' },
     ],
   },
   {
