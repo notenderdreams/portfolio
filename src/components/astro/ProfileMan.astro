@@ -134,6 +134,12 @@ const bio = [
     }));
   }
 
+  const instant = /still/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dividerStart = 0;
+  const startDivider = () => {
+    if (!instant && !dividerStart) dividerStart = performance.now();
+  };
+
   const ft = document.getElementById('pm-ft');
   if (ft) {
     // Closing ornament (lab variant C): hairline, centre ring, two thorn vines per side; grows out from the ring.
@@ -155,14 +161,11 @@ const bio = [
       star(g, cx, cy, 9 * u, 9 * u, wd(1.4));
       return [cx, cy];
     };
-    const instant = /still/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let g0 = 0;
-    // starts once the profile intro has mostly played; grows ~4s, then stays
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { g0 ||= performance.now() + 2800; o.disconnect(); } }).observe(ft);
+    // same dot grid count as desktop (512 dots across), scaled to the canvas width; starts with the profile text
     document.fonts.ready.then(() => Sigil.run({
       canvas: '#pm-ft', mode: 'braille', compose: 'divider', intro: 'grow',
       cell: () => { const cw = Math.max(0.5, (ft.clientWidth || 900) / 256); return [cw, cw * 2]; },
-      reveal: () => (instant ? 1 : g0 ? Math.max(0, Math.min(1, (performance.now() - g0) / 4000)) : 0),
+      reveal: () => (instant ? 1 : dividerStart ? Math.max(0, Math.min(1, (performance.now() - dividerStart) / 4000)) : 0),
       lens: 'repel', lensR: 90, base: 0.9, flicker: 5, maxDpr: 3,
     }));
   }
@@ -242,6 +245,7 @@ const bio = [
       io.disconnect();
       if (still) { pm.classList.add('in', 'pm-skip'); return; }
       pm.classList.add('in');
+      startDivider();
       renderTiles();
     }, { threshold: 0.15 }).observe(pm);
   }
