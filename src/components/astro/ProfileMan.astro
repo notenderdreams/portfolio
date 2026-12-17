@@ -70,17 +70,16 @@ const bio = [
   .pm-fig img.done { opacity: 1; }
   .pm-render { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 3 / 4; display: block; pointer-events: none; }
   .pm-fig figcaption { opacity: 0; }
-  .pm.in .pm-fig figcaption { animation: pm-fade 0.5s ease 0.1s forwards; }
-  .pm.in .pm-kv { animation: pm-row 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(1.2s + var(--r) * 0.12s); }
-  .pm.in .pm-bio { animation: pm-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 2.2s both; }
+  .pm.in .pm-fig { animation: pm-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+  .pm.in .pm-fig figcaption { animation: pm-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+  .pm.in .pm-kv { animation: pm-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(0.8s + var(--r) * 0.09s); }
+  .pm.in .pm-bio { animation: pm-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.55s both; }
   .pm.in .pm-man > h2, .pm.in .pm-name { animation: pm-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .pm.in .pm-man > h2:nth-of-type(1) { animation-delay: 0.15s; }
   .pm.in .pm-name { animation-delay: 0.3s; }
-  .pm.in .pm-man > h2:nth-of-type(2) { animation-delay: 1s; }
-  .pm.in .pm-man > h2:nth-of-type(3) { animation-delay: 1.9s; }
-  @keyframes pm-fade { to { opacity: 1; } }
-  @keyframes pm-row { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
-  @keyframes pm-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .pm.in .pm-man > h2:nth-of-type(2) { animation-delay: 0.65s; }
+  .pm.in .pm-man > h2:nth-of-type(3) { animation-delay: 1.4s; }
+  @keyframes pm-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
   .pm-skip *, .pm-skip *::after { animation: none !important; }
   .pm-skip .pm-fig img { opacity: 1; } .pm-skip .pm-render { display: none; } .pm-skip .pm-fig figcaption { opacity: 1; }
   @media (prefers-reduced-motion: reduce) {
