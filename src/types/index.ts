@@ -1,13 +1,3 @@
-export interface ThoughtAnnotation {
-  id: string;
-  text: string;
-  doodleSrc: string;
-  doodleClass?: string;
-  tiltClass?: string;
-  doodlePosition?: 'left' | 'right';
-  isSmall?: boolean;
-}
-
 export interface TitleSegment {
   text: string;
   hasSpaceAfter?: boolean;

@@ -23,7 +23,6 @@
   - Cinematography & color science (DaVinci Resolve, ACES, film print emulation)
 - **Design Aesthetic**:
   - Minimal, editorial, dark cinematic (`#050507`), quiet typography (`Newsreader`, `JetBrains Mono`, `Plus Jakarta Sans`, `Caveat`).
-  - Authentic hand-annotated sketchbook thoughts and vector doodles framing the hero stage.
   - Looping atmospheric background video with radial/linear vignette overlays.
   - **No AI slop**: Keep copy grounded, honest, and technically authentic. Avoid generic corporate buzzwords or artificial philosophical filler.
 
@@ -58,15 +57,13 @@ All commit messages **MUST** follow the conventional prefix format:
 ## 4. Architecture & Asset Guidelines
 - **Framework**: Astro (static HTML) + React 18 islands + TypeScript. `src/pages/index.astro` composes the page; interactive components hydrate with `client:*` directives, static ones ship zero JS.
 - **Source Structure (`src/`)**:
-  - `components/hero/` — Hero stage, background video, top thoughts, flank annotations, doodle icons.
   - `components/sections/` — Selected works, about section, toolbox drawer, contact section.
   - `components/layout/` — Header, footer, film grain overlay.
-  - `data/` — Single source of truth for all content (`thoughts.ts`, `projects.ts`, `toolbox.ts`, `metadata.ts`).
+  - `data/` — Single source of truth for all content (`projects.ts`, `toolbox.ts`, `metadata.ts`).
   - `hooks/` — Custom hooks (`useDynamicDate.ts`).
   - `components/astro/` — Astro-only components (`Boot.astro`: kernel boot screen, vanilla JS).
   - `styles/` — Global design tokens, typography, and hardware-accelerated animations.
   - `types/` — Shared TypeScript models.
 - **Public Assets (`public/`)**:
-  - `doodles/` — Vector SVG arrows, stars, and shapes.
   - `images/` — Banner collage, poster fallbacks, still artwork.
   - `video/` — Looping, web-optimized MP4/WebM videos.
