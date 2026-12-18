@@ -65,7 +65,6 @@ const ASCII_ART = [
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const span = (cls, s) => `<span class="${cls}">${esc(s)}</span>`;
     const sec = (ms) => (ms / 1000).toFixed(1) + 's';
-    const TW = Math.max(...FILES.map((f) => f[0].length));
     const PW = Math.max(...FILES.map((f) => f[1].length));
 
     // Status lines that stay, in the order they happened (as progress.c prints them). [key, at, html]
@@ -86,9 +85,17 @@ const ASCII_ART = [
         const running = jobs.filter((j) => j.start <= t && t < j.end);
         const done = jobs.filter((j) => j.end <= t).length;
         out.push(['compiling', `  ${span('bold', 'compiling'.padEnd(16))} ${span('dim', `${done}/${jobs.length}  ${sec(t)}`)}`]);
-        running.forEach((j, i) => {
-          const tree = i + 1 === running.length ? '└─' : '├─';
-          out.push(['f:' + j.file, `    ${span('dim', `${tree} ${j.target.padEnd(TW)}`)}  ${esc(j.file.padEnd(PW))}  ${span('dim', sec(t - j.start))}`]);
+        out.push(['tree-root', span('dim', '    src/components/')]);
+        const folders = [...new Set(running.map((j) => j.target))];
+        folders.forEach((folder, i) => {
+          const lastFolder = i === folders.length - 1;
+          out.push(['dir:' + folder, span('dim', `    ${lastFolder ? '└──' : '├──'} ${folder}/`)]);
+          const children = running.filter((j) => j.target === folder);
+          children.forEach((j, index) => {
+            const branch = index === children.length - 1 ? '└──' : '├──';
+            const prefix = `    ${lastFolder ? '    ' : '│   '}${branch} `;
+            out.push(['f:' + j.file, `${span('dim', prefix)}${esc(j.file.padEnd(PW))}  ${span('dim', sec(t - j.start))}`]);
+          });
         });
       } else if (t < actionEnd) {
         out.push(['act', span('dim', `  ▸ ${ACTION[0].padEnd(18)} running`)]);
